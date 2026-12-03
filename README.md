@@ -7,8 +7,8 @@ SEE IT
 
 FILES
  index.html                         the page
- models/gaming_room_3d_model.glb    your room, optimised 147 MB -> 1.9 MB
- models/boy_character_3d_model.glb  your character, optimised 144 MB -> 1.7 MB
+
+
  assets/portrait.webp               photo used in the About section
 
 To swap a model later, replace the .glb with the same file name.
