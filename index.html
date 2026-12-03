@@ -294,18 +294,17 @@ if (!renderer || !gsap) {
 const isPhone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 700;
 const small = !/[?&]hq/.test(location.search) && (/[?&]lq/.test(location.search) || isPhone || (navigator.hardwareConcurrency || 8) <= 2);
 renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 2));
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMapping = THREE.NoToneMapping;   /* the room's colours are baked: show them exactly */
 
 const scene = new THREE.Scene();
 { const c = document.createElement('canvas'); c.width = 512; c.height = 512; const g = c.getContext('2d');
   const gr = g.createRadialGradient(256, 300, 20, 256, 300, 430); gr.addColorStop(0, '#5a3596'); gr.addColorStop(.5, '#311d5c'); gr.addColorStop(1, '#0f0920'); g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
   const bg = new THREE.CanvasTexture(c); bg.colorSpace = THREE.SRGBColorSpace; scene.background = bg; }
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(renderer), .04).texture;
-const camera = new THREE.PerspectiveCamera(22, 1, .005, 50);
+const camera = new THREE.PerspectiveCamera(22, 1, .003, 50);
 
 /* lights only affect the character — the room's light is baked into its textures */
-scene.add(new THREE.HemisphereLight(0xd8c4ff, 0x2a1548, .55));
+scene.add(new THREE.HemisphereLight(0xd8c4ff, 0x2a1548, .9));
 const key = new THREE.DirectionalLight(0xffd0ee, .8); key.position.set(-1, 1.6, 1.2); scene.add(key);
 const rim = new THREE.DirectionalLight(0x7fa6ff, 1.2); rim.position.set(1, .8, -1); scene.add(rim);
 const neonFill = new THREE.PointLight(0xc04cff, .3, 1.2, 2); scene.add(neonFill);
@@ -323,16 +322,17 @@ const load = (url, k) => loadGlb(url, k).catch(() => loadPacked(url, k));
 
 /* the monitor's screen in the room model (found by ray-picking the model) */
 /* monitor screen measured by ray-scanning the room model: it is curved and a little skewed */
-const SG = {"Z0": -0.425, "Z1": -0.165, "Y0": 0.284, "Y1": 0.397, "x": [[0.2674, 0.2685, 0.2695, 0.2704, 0.2712, 0.2719, 0.2724, 0.2729, 0.2732, 0.2734, 0.2735, 0.2735, 0.2734, 0.2731, 0.2728, 0.2723], [0.267, 0.2687, 0.2702, 0.2715, 0.2726, 0.2736, 0.2743, 0.2749, 0.2752, 0.2754, 0.2754, 0.2752, 0.2748, 0.2742, 0.2735, 0.2725], [0.2672, 0.2689, 0.2705, 0.2718, 0.2729, 0.2739, 0.2746, 0.2752, 0.2755, 0.2757, 0.2757, 0.2755, 0.2751, 0.2745, 0.2737, 0.2727], [0.2673, 0.269, 0.2706, 0.272, 0.2731, 0.2741, 0.2749, 0.2754, 0.2758, 0.276, 0.276, 0.2757, 0.2753, 0.2747, 0.2739, 0.2729], [0.2675, 0.2692, 0.2708, 0.2722, 0.2733, 0.2743, 0.2751, 0.2756, 0.276, 0.2762, 0.2762, 0.276, 0.2755, 0.2749, 0.2741, 0.2731], [0.2677, 0.2694, 0.271, 0.2724, 0.2735, 0.2745, 0.2753, 0.2759, 0.2762, 0.2764, 0.2764, 0.2762, 0.2758, 0.2752, 0.2744, 0.2734], [0.2679, 0.2696, 0.2712, 0.2726, 0.2737, 0.2747, 0.2755, 0.2761, 0.2765, 0.2766, 0.2766, 0.2764, 0.276, 0.2754, 0.2746, 0.2735], [0.268, 0.2698, 0.2714, 0.2728, 0.2739, 0.2749, 0.2757, 0.2763, 0.2766, 0.2768, 0.2768, 0.2766, 0.2762, 0.2755, 0.2747, 0.2737], [0.2682, 0.27, 0.2716, 0.273, 0.2742, 0.2752, 0.276, 0.2765, 0.2769, 0.2771, 0.277, 0.2768, 0.2763, 0.2757, 0.2748, 0.2737], [0.2685, 0.2702, 0.2718, 0.2732, 0.2744, 0.2754, 0.2761, 0.2767, 0.2771, 0.2773, 0.2772, 0.277, 0.2766, 0.2759, 0.2751, 0.2741], [0.2686, 0.2704, 0.2719, 0.2733, 0.2745, 0.2755, 0.2763, 0.2769, 0.2773, 0.2774, 0.2774, 0.2772, 0.2767, 0.2761, 0.2753, 0.2742], [0.2678, 0.2696, 0.2713, 0.2727, 0.274, 0.275, 0.2759, 0.2765, 0.277, 0.2773, 0.2773, 0.2772, 0.2768, 0.2763, 0.2756, 0.2746]]};
-const SCREEN = {c:new THREE.Vector3(0.2739, 0.3405, -0.2950), n:new THREE.Vector3(-1, 0, 0), w:0.2600, h:0.1130};
+const SG = {"Z0": -0.4465, "Z1": -0.1635, "Y0": 0.2815, "Y1": 0.4, "x": [[0.2646, 0.2659, 0.2671, 0.2683, 0.2694, 0.2703, 0.2712, 0.272, 0.2727, 0.2734, 0.2739, 0.2743, 0.2747, 0.275, 0.2752, 0.2752, 0.2752, 0.2752, 0.275, 0.2747, 0.2744, 0.2739, 0.2734, 0.2728], [0.2648, 0.2661, 0.2673, 0.2685, 0.2696, 0.2705, 0.2714, 0.2722, 0.273, 0.2736, 0.2741, 0.2746, 0.2749, 0.2752, 0.2754, 0.2755, 0.2755, 0.2754, 0.2752, 0.275, 0.2746, 0.2742, 0.2736, 0.273], [0.265, 0.2663, 0.2676, 0.2687, 0.2698, 0.2708, 0.2717, 0.2725, 0.2732, 0.2738, 0.2743, 0.2748, 0.2751, 0.2754, 0.2756, 0.2757, 0.2757, 0.2756, 0.2754, 0.2752, 0.2748, 0.2744, 0.2739, 0.2733], [0.2652, 0.2665, 0.2678, 0.2689, 0.27, 0.271, 0.2719, 0.2727, 0.2734, 0.274, 0.2746, 0.275, 0.2754, 0.2756, 0.2758, 0.2759, 0.2759, 0.2758, 0.2757, 0.2754, 0.2751, 0.2746, 0.2741, 0.2735], [0.2654, 0.2667, 0.268, 0.2691, 0.2702, 0.2712, 0.2721, 0.2729, 0.2736, 0.2742, 0.2748, 0.2752, 0.2756, 0.2759, 0.276, 0.2761, 0.2761, 0.2761, 0.2759, 0.2756, 0.2753, 0.2749, 0.2743, 0.2737], [0.2656, 0.2669, 0.2682, 0.2693, 0.2704, 0.2714, 0.2723, 0.2731, 0.2738, 0.2744, 0.275, 0.2754, 0.2758, 0.2761, 0.2763, 0.2764, 0.2764, 0.2763, 0.2761, 0.2759, 0.2755, 0.2751, 0.2746, 0.274], [0.2658, 0.2671, 0.2684, 0.2696, 0.2706, 0.2716, 0.2725, 0.2733, 0.274, 0.2747, 0.2752, 0.2757, 0.276, 0.2763, 0.2765, 0.2766, 0.2766, 0.2765, 0.2764, 0.2761, 0.2758, 0.2753, 0.2748, 0.2742], [0.266, 0.2674, 0.2686, 0.2698, 0.2708, 0.2718, 0.2727, 0.2735, 0.2743, 0.2749, 0.2754, 0.2759, 0.2762, 0.2765, 0.2767, 0.2768, 0.2768, 0.2767, 0.2766, 0.2763, 0.276, 0.2756, 0.275, 0.2744], [0.2662, 0.2676, 0.2688, 0.27, 0.2711, 0.272, 0.2729, 0.2737, 0.2745, 0.2751, 0.2756, 0.2761, 0.2765, 0.2767, 0.2769, 0.277, 0.277, 0.277, 0.2768, 0.2766, 0.2762, 0.2758, 0.2753, 0.2747], [0.2664, 0.2678, 0.269, 0.2702, 0.2713, 0.2723, 0.2732, 0.274, 0.2747, 0.2753, 0.2759, 0.2763, 0.2767, 0.277, 0.2772, 0.2773, 0.2773, 0.2772, 0.277, 0.2768, 0.2764, 0.276, 0.2755, 0.2749], [0.2666, 0.268, 0.2692, 0.2704, 0.2715, 0.2725, 0.2734, 0.2742, 0.2749, 0.2755, 0.2761, 0.2765, 0.2769, 0.2772, 0.2774, 0.2775, 0.2775, 0.2774, 0.2773, 0.277, 0.2767, 0.2762, 0.2757, 0.2751], [0.2669, 0.2682, 0.2695, 0.2706, 0.2717, 0.2727, 0.2736, 0.2744, 0.2751, 0.2758, 0.2763, 0.2768, 0.2771, 0.2774, 0.2776, 0.2777, 0.2777, 0.2776, 0.2775, 0.2772, 0.2769, 0.2765, 0.276, 0.2753]]};
+const SCREEN = {c:new THREE.Vector3(0.2760, 0.3407, -0.3050), n:new THREE.Vector3(-1, 0, 0), w:0.2830, h:0.1185};
 const ROOM_BOX = new THREE.Box3(new THREE.Vector3(-.371, 0, -.5), new THREE.Vector3(.371, .717, .5));
 /* the gaming chair's seat, measured from the room model: top at y .175, centre (.05, −.30), facing the desk (+x) */
-const SEAT = {x:.05, y:.175, z:-.30}, CHAR_SCALE = .43, CHAR_HIP = {x:0, y:.41, z:-.06};
+/* measured: seat top y .177 over x .02–.125; backrest front x ≈ .015; armrest pads y .22–.235, inner faces z −.375 / −.243; desk edge x .148, top .247, underside .23 */
+const SEAT = {x:.095, y:.183, z:-.299}, CHAR_SCALE = .4, CHAR_HIP = {x:0, y:.385, z:-.1};
 /* keyboard and mouse on the desk, measured from the room model */
-const KEYB = new THREE.Vector3(.19, .262, -.30), MOUSE = new THREE.Vector3(.195, .268, -.215);
+const KEYB = new THREE.Vector3(.205, .256, -.33), MOUSE = new THREE.Vector3(.205, .262, -.215);
 
 /* Illustrator on the monitor (ultrawide canvas so it fits the curved screen) */
-const screenCanvas = document.createElement('canvas'); screenCanvas.width = 1656; screenCanvas.height = 720;
+const screenCanvas = document.createElement('canvas'); screenCanvas.width = 1720; screenCanvas.height = 720;
 const screenTex = new THREE.CanvasTexture(screenCanvas); screenTex.colorSpace = THREE.SRGBColorSpace; screenTex.anisotropy = 8;
 const screenGeo = (() => { const NY = SG.x.length, NZ = SG.x[0].length, pos = [], uv = [], idx = [];
   for (let j = 0; j < NY; j++) for (let k = 0; k < NZ; k++) { const v = j / (NY - 1), u = k / (NZ - 1);
@@ -340,12 +340,12 @@ const screenGeo = (() => { const NY = SG.x.length, NZ = SG.x[0].length, pos = []
   for (let j = 0; j < NY - 1; j++) for (let k = 0; k < NZ - 1; k++) { const a = j * NZ + k, b = a + 1, c = a + NZ, d = c + 1; idx.push(a, c, b, b, c, d); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); return g; })();
 const screenMesh = new THREE.Mesh(screenGeo, new THREE.MeshBasicMaterial({map:screenTex, toneMapped:false, side:THREE.DoubleSide, color:new THREE.Color(.8, .8, .83)}));
-screenMesh.material.transparent = true; screenMesh.material.opacity = 0;
+/* Illustrator is on the monitor from the very first frame */
 scene.add(screenMesh);
 
 let room, who, charRoot, rig, hitBox, need = true;
 const roomMats = [];
-screenMesh.renderOrder = 10;
+
 const whoBase = {y:0, yaw:0};
 Promise.all([load(ROOM_URL, 'room'), load(CHAR_URL, 'char')]).then(([r, c]) => {
   room = r.scene;
@@ -379,7 +379,7 @@ shadowPlane(1.5, 1.85, shadowTex(46, .85, 70), -.004, .07, .07);     /* wide, so
 shadowPlane(.86, 1.12, shadowTex(10, .95, 30), -.002, .015, .015);    /* tight contact shadow at the base */
 
 /* ---------- post-processing: a soft bloom on the neon ---------- */
-const composer = new EffectComposer(renderer);
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, {type:THREE.HalfFloatType, samples:small ? 2 : 4}));
 composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), small ? .18 : .26, .45, .93);
 composer.addPass(bloom);
@@ -388,13 +388,13 @@ composer.addPass(new OutputPass());
 /* ---------- camera: 3/4 view of the whole room → scroll curves round to face the monitor ---------- */
 const DIR = new THREE.Vector3(-1, .9, 1).normalize();
 const P = {start:new THREE.Vector3(), startT:new THREE.Vector3(), end:new THREE.Vector3(), endT:new THREE.Vector3(), ctrl:new THREE.Vector3()};
-const camState = {spin:0, lift:0};
+const camState = {spin:0, lift:0}, START_FOV = 22, END_FOV = 42;
 let W = 1, H = 1;
 /* fit to what is really there: the floor's 4 corners + the tops of the two walls (the open front corner is empty air) */
 const corners = () => { const b = ROOM_BOX; return [[b.min.x, 0, b.min.z], [b.max.x, 0, b.min.z], [b.min.x, 0, b.max.z], [b.max.x, 0, b.max.z], [b.min.x, b.max.y, b.min.z], [b.max.x, b.max.y, b.min.z], [b.max.x, b.max.y, b.max.z]].map(p => new THREE.Vector3(...p)); };
 function frameCamera(){
   W = Math.max(1, cv.clientWidth); H = Math.max(1, cv.clientHeight);
-  renderer.setSize(W, H, false); composer.setSize(W, H); camera.aspect = W / H;
+  renderer.setSize(W, H, false); composer.setSize(W, H); camera.aspect = W / H; camera.fov = START_FOV;
   const bot = foot.offsetHeight + 10, usableH = Math.max(120, H - bot - 20);
   P.startT.set(-.02, .27, -.1);
   /* fit the whole room: iterate distance until every corner is inside the frame */
@@ -405,15 +405,17 @@ function frameCamera(){
     d *= Math.max(mxX / .96, mxY / (usableH / H * .99));
   }
   const portrait = W / H < .9;
-  d *= portrait ? .56 : .7;
+  d *= portrait ? .52 : .7;
   P.startT.set(.0, .25, -.18);
-  if (portrait) P.startT.set(.03, .25, -.24);                  /* phones/tablets in portrait: centre on Suvit and the desk */                         /* zoom in ~25%: walls may crop a little at the edges */
+  if (portrait) P.startT.set(.03, .3, -.22);                  /* phones/tablets in portrait: centre on Suvit and the desk */                         /* zoom in ~25%: walls may crop a little at the edges */
   P.start.copy(P.startT).addScaledVector(DIR, d);
   P.shift = bot / 2;
   const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-  const dEnd = Math.sqrt(Math.min(SCREEN.h / (2 * t), SCREEN.w / (2 * t * camera.aspect)) * Math.max(SCREEN.h / (2 * t), SCREEN.w / (2 * t * camera.aspect)));   /* screen covers the whole view at the end */
+  const tE = Math.tan(THREE.MathUtils.degToRad(END_FOV / 2));
+  const dEnd = Math.min(SCREEN.h / (2 * tE), SCREEN.w / (2 * tE * camera.aspect)) * .87;   /* screen over-fills the view: no room visible around it */
   P.endT.copy(SCREEN.c); P.end.copy(SCREEN.c).addScaledVector(SCREEN.n, dEnd);
-  P.ctrl.copy(SCREEN.c).addScaledVector(SCREEN.n, dEnd * 5).add(new THREE.Vector3(0, .12, .12));
+  /* arc in from above the chair (never behind it), then settle square-on to the monitor */
+  P.ctrl.set(SCREEN.c.x - .3, .62, SCREEN.c.z + .05);
   need = true;
 }
 
@@ -421,20 +423,15 @@ let prog = 0, mx = 0, my = 0, smx = 0, smy = 0;
 const tmpP = new THREE.Vector3(), tmpT = new THREE.Vector3();
 const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 function place(){
-  if (window.__cam) { camera.position.set(...window.__cam[0]); camera.lookAt(...window.__cam[1]); camera.clearViewOffset(); camera.updateProjectionMatrix(); return; }
+  if (window.__cam) { camera.fov = 30; camera.position.set(...window.__cam[0]); camera.lookAt(...window.__cam[1]); camera.clearViewOffset(); camera.updateProjectionMatrix(); return; }
   const k = ease(Math.min(1, prog / .86)), u = 1 - k;
   tmpP.copy(P.start).multiplyScalar(u * u).addScaledVector(P.ctrl, 2 * u * k).addScaledVector(P.end, k * k);
-  tmpT.lerpVectors(P.startT, P.endT, Math.min(1, k * 1.35));
-  /* intro swing + gentle mouse parallax around the room */
+  tmpT.lerpVectors(P.startT, P.endT, Math.min(1, k * 1.25));
+  camera.fov = START_FOV + (END_FOV - START_FOV) * THREE.MathUtils.smoothstep(k, .25, 1);
   camera.position.copy(tmpP); camera.lookAt(tmpT);
   camera.setViewOffset(W, H, 0, P.shift * (1 - k), W, H); camera.updateProjectionMatrix();
-  screenMesh.material.opacity = THREE.MathUtils.smoothstep(k, .35, .7);
-  /* the flight passes the chair: near the end the screen draws on top and the room fades away around it */
-  const late = THREE.MathUtils.smoothstep(k, .82, .97);
-  screenMesh.material.depthTest = late < .25;
-  roomMats.forEach(m => { const tr = late > .001; if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; } m.opacity = 1 - late; m.depthWrite = !tr; });
-  if (room) room.visible = late < .999;
-  if (who) { const cf = 1 - THREE.MathUtils.smoothstep(k, .42, .6), tr = cf < .999; if (who.material.transparent !== tr) { who.material.transparent = tr; who.material.needsUpdate = true; } who.material.opacity = cf; who.material.depthWrite = !tr; charRoot.visible = cf > .005; }
+
+  if (who) { const cf = 1 - THREE.MathUtils.smoothstep(k, .42, .6), tr = cf < .999; if (who.material.transparent !== tr) { who.material.transparent = tr; who.material.needsUpdate = true; } who.material.opacity = cf; who.material.depthWrite = !tr; charRoot.visible = cf > .005; rig.fills.forEach(m => { if (m.material.transparent !== tr) { m.material.transparent = tr; m.material.needsUpdate = true; } m.material.opacity = cf; }); }
 }
 
 /* ---------- Suvit: idle life + reacts to you ---------- */
@@ -447,7 +444,7 @@ function sayHi(){
   if (!charRoot) return;
   gsap.killTweensOf(window._hiTw || {});
   window._hiTw = {v:0};
-  gsap.to(window._hiTw, {v:1, duration:3.2, ease:'none', onUpdate:() => { const v = window._hiTw.v; const ss = THREE.MathUtils.smoothstep; waveW = ss(v, 0, .18) * (1 - ss(v, .82, 1)); spin = -waveW * .5; }});
+  gsap.to(window._hiTw, {v:1, duration:3.2, ease:'none', onUpdate:() => { const v = window._hiTw.v; const ss = THREE.MathUtils.smoothstep; waveW = ss(v, 0, .18) * (1 - ss(v, .82, 1)); spin = 0; }});
   bubble.textContent = lines[lineI++ % lines.length]; hiUntil = performance.now() + 2600;
 }
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -464,30 +461,42 @@ const _kw = new THREE.Vector3(), _mw = new THREE.Vector3();
 const lerpV = (a, b, w) => a.clone().lerp(b, w);
 function poseChar(t){
   if (!rig) return;
-  charRoot.rotation.y = whoBase.yaw + (window.__nospin ? 0 : spin) + Math.sin(t * .45) * .025 * (1 - waveW);
+  charRoot.rotation.y = whoBase.yaw;
   charRoot.updateMatrixWorld(true);
   rig.reset();
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
-  rig.aim('hips', V(0, 1, .2 - waveW * .15));
-  /* legs: both feet down on the floor, knees under the desk */
-  rig.ik2('thN', 'shinN', rig.L.thN, rig.L.shinN, V(-.11, .06, .2), V(0, .4, 1)); rig.aim('ftN', V(0, -.25, 1));
-  rig.ik2('thP', 'shinP', rig.L.thP, rig.L.shinP, V(.11, .06, .2), V(0, .4, 1)); rig.aim('ftP', V(0, -.25, 1));
-  /* desk targets in his own model space */
-  const keyM = who.worldToLocal(_kw.copy(KEYB).add(V(0, 0, -.03 - .01 * Math.sin(t * 1.3))));
-  const ms = who.worldToLocal(_mw.copy(MOUSE).add(V(.012 * Math.sin(t * .9), 0, .015 * Math.sin(t * 1.7))));
-  const tap = s => Math.max(0, Math.sin(t * 15 + s)) * .018;
-  const toWrist = (p, back) => p.clone().add(V(0, .03, -back));
-  /* right hand (P side) types on the keyboard */
-  rig.ik2('upP', 'foP', rig.L.upP, rig.L.foP, toWrist(keyM, .085).add(V(0, tap(0), 0)), V(1, -1, -.6));
-  rig.aim('haP', V(0, -.3, 1));
-  /* left hand (N side): mouse while working, waves when tapped */
-  const workW = toWrist(ms, .08), waveWrist = V(-.29, .98, .12 + .02 * Math.sin(t * 9));
-  rig.ik2('upN', 'foN', rig.L.upN, rig.L.foN, lerpV(workW, waveWrist, waveW), lerpV(V(-1, -1, -.6), V(-1, -.4, -.4), waveW));
-  rig.aim('haN', lerpV(V(0, -.3, 1), V(Math.sin(t * 10) * .7, 1, .25), waveW));
-  /* head: toward the screen while working, toward you while waving */
-  const neck = who.localToWorld(new THREE.Vector3(0, .8, -.04)), toCam = who.worldToLocal(camera.position.clone()).sub(who.worldToLocal(neck.clone())).normalize();
-  rig.aim('head', lerpV(V(0, 1, .08 + .05 * Math.sin(t * .8)), toCam.clone().multiplyScalar(.75).add(V(0, .65, 0)), waveW));
+  const toM = w => who.worldToLocal(w.clone());
+  /* back against the backrest, leaning a little toward the screen (OSHA/ergonomic upright posture) */
+  rig.aim('hips', V(0, 1, .14 + .012 * Math.sin(t * 2.1)));
+  /* legs: thighs ~horizontal, shins vertical, feet flat on the floor */
+  rig.ik2('thN', 'shinN', rig.L.thN, rig.L.shinN, V(-.065, .13, .18), V(0, .45, 1)); rig.aim('ftN', V(0, -.12, 1));
+  rig.ik2('thP', 'shinP', rig.L.thP, rig.L.shinP, V(.06, .13, .18), V(0, .45, 1)); rig.aim('ftP', V(0, -.12, 1));
+  /* arms: elbows near the body at ~90–110°, forearms level just above the desk, wrists straight */
+  const tap = Math.max(0, Math.sin(t * 14)) * .006 + Math.max(0, Math.sin(t * 9.3 + 1)) * .004;
+  const wrP = toM(V(KEYB.x - .018, KEYB.y + .024 + tap, KEYB.z + .004 * Math.sin(t * 1.7)));
+  rig.ik2('upP', 'foP', rig.L.upP, rig.L.foP, wrP, V(1, .05, -.3)); rig.aim('haP', V(-.08, -.15, 1));
+  const mx_ = .006 * Math.sin(t * .9), mz_ = .01 * Math.sin(t * 1.7);
+  mouse3.set(MOUSE.x + mx_, MOUSE.y, MOUSE.z + mz_);
+  const wrWork = toM(V(MOUSE.x - .026 + mx_, MOUSE.y + .014, MOUSE.z + mz_));
+  const wrWave = V(-.3, 1.02, .1 + .02 * Math.sin(t * 9));
+  rig.ik2('upN', 'foN', rig.L.upN, rig.L.foN, lerpV(wrWork, wrWave, waveW), lerpV(V(-1, -.12, -.35), V(-1, -.3, -.5), waveW));
+  rig.aim('haN', lerpV(V(.12, -.22, 1), V(Math.sin(t * 10) * .6, 1, .2), waveW));
+  /* head: on the screen while working, toward you while waving */
+  const nk = V(0, .8, -.04), toScreen = toM(SCREEN.c).sub(nk).normalize(), toCam = toM(camera.position).sub(nk).normalize();
+  const look = lerpV(toScreen, toCam, waveW); look.y = Math.max(look.y, -.2);
+  rig.aim('head', V(0, 1, 0).multiplyScalar(.85).addScaledVector(look, .45));
 }
+const mouse3 = new THREE.Vector3();
+/* self-check: count skinned vertices that pass through the desk, seat, armrests, backrest or floor */
+window.__rigCheck = () => { if (!who) return null; const v = new THREE.Vector3(), c = {desk:0, seat:0, arm:0, back:0, floor:0, n:0}, n = who.geometry.attributes.position.count;
+  for (let i = 0; i < n; i += 2) { who.getVertexPosition(i, v); who.localToWorld(v); c.n++;
+    if (v.x > .152 && v.y > .231 && v.y < .245 && v.z > -.45 && v.z < -.1) { c.desk++; const bn = BONES[who.geometry.attributes.skinIndex.getX(i)][0]; c.db = c.db || {}; c.db[bn] = (c.db[bn] || 0) + 1; c.dy = c.dy || [9, 0, 9, 0]; c.dy = [Math.min(c.dy[0], v.x), Math.max(c.dy[1], v.x), Math.min(c.dy[2], v.z), Math.max(c.dy[3], v.z)]; }
+    if (v.x > .03 && v.x < .12 && v.y > .14 && v.y < .172 && v.z > -.35 && v.z < -.265) c.seat++;
+    if (v.x > .02 && v.x < .09 && ((v.y > .219 && v.y < .234 && ((v.z > -.398 && v.z < -.378) || (v.z > -.24 && v.z < -.212))) || (v.x > .043 && v.x < .067 && v.y > .185 && v.y < .219 && ((v.z > -.37 && v.z < -.36) || (v.z > -.246 && v.z < -.236))))) { c.arm++; const bn = BONES[who.geometry.attributes.skinIndex.getX(i)][0]; c.ab = c.ab || {}; const key = bn + (v.y > .219 ? '-pad' : '-post') + (v.z > -.3 ? 'Near' : 'Far'); c.ab[key] = (c.ab[key] || 0) + 1; c.ay = c.ay || [9, 0, 9, 0]; c.ay = [Math.min(c.ay[0], v.x), Math.max(c.ay[1], v.x), Math.min(c.ay[2], v.y), Math.max(c.ay[3], v.y)]; }
+    if (v.x < .005 && v.y > .22 && v.y < .39 && v.z > -.355 && v.z < -.265) c.back++;
+    if (v.y < .028) c.floor++; }
+  const j = n_ => { const b = rig.bones[n_]; const p = b.getWorldPosition(new THREE.Vector3()); return p.toArray().map(x => +x.toFixed(3)); };
+  c.joints = {hips:j('hips'), shP:j('upP'), elP:j('foP'), wrP:j('haP'), elN:j('foN'), wrN:j('haN'), knN:j('shinN'), anN:j('ftN')}; return c; };
 let lastT = 0, frameN = 0, curX = 900, curY = 380;
 function loop(t){
   requestAnimationFrame(loop);
@@ -528,6 +537,9 @@ const J = {
   hiN:[-.07, .42, -.08], knN:[-.18, .49, .12], anN:[-.1, .29, .15], toN:[-.12, .24, .27],
   hiP:[.07, .42, -.08], knP:[.1, .4, .1], anP:[.09, .13, .08], toP:[.09, .04, .2],
 };
+/* hips/thighs narrowed 14% so the legs clear the chair's armrest posts (armrest gap measured: z −.375 … −.243) */
+const SQ = y => y < .46 ? .82 : y > .56 ? 1 : .82 + .18 * (y - .46) / .1;
+Object.keys(J).forEach(k => { J[k] = [J[k][0] * SQ(J[k][1]), J[k][1], J[k][2]]; });
 const V3 = a => new THREE.Vector3(...a);
 const BONES = [
   /* name, parent, head joint, tail joint */
@@ -542,7 +554,7 @@ function rigCharacter(gltfScene){
   let src; gltfScene.updateMatrixWorld(true); gltfScene.traverse(o => { if (o.isMesh && !src) src = o; });
   const g0 = src.geometry, m = src.matrixWorld, nm = new THREE.Matrix3().getNormalMatrix(m);
   const n = g0.attributes.position.count, P = new Float32Array(n * 3), N = new Float32Array(n * 3), v = new THREE.Vector3();
-  for (let i = 0; i < n; i++) { v.fromBufferAttribute(g0.attributes.position, i).applyMatrix4(m); P.set([v.x, v.y, v.z], i * 3);
+  for (let i = 0; i < n; i++) { v.fromBufferAttribute(g0.attributes.position, i).applyMatrix4(m); v.x *= SQ(v.y); P.set([v.x, v.y, v.z], i * 3);
     v.fromBufferAttribute(g0.attributes.normal, i).applyMatrix3(nm).normalize(); N.set([v.x, v.y, v.z], i * 3); }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3));
@@ -592,16 +604,34 @@ function rigCharacter(gltfScene){
     const I = geo.index.array, keep = [];
     for (let t = 0; t < I.length; t += 3) { const g = [grpOf(I[t]), grpOf(I[t+1]), grpOf(I[t+2])]; const arm = g.some(x => x === 1 || x === 2), leg = g.some(x => x === 3 || x === 4), both = g.includes(1) && g.includes(2);
       const lowCore = [I[t], I[t+1], I[t+2]].some((vi, k) => g[k] === 0 && P[vi*3+1] < .64);
+      /* arm surface that hangs too far from its own bone is the old 'hand on knee' skin: trim it */
+      const far = [I[t], I[t+1], I[t+2]].some(vi => { const bi = si[vi*4], nm = BONES[bi][0]; if (!/^(fo|ha)/.test(nm)) return false; p.set(P[vi*3], P[vi*3+1], P[vi*3+2]); return segD(p, segs[bi][0], segs[bi][1]) > (nm.startsWith('ha') ? .075 : .068); });
+      if (far) continue;
       if ((arm && leg) || both || (arm && lowCore)) continue;
       /* long slivers: any triangle that already spans > 6 cm in the rest pose is a fused bridge, not skin */
       const e = (a, b) => Math.hypot(P[a*3]-P[b*3], P[a*3+1]-P[b*3+1], P[a*3+2]-P[b*3+2]); if (arm && Math.max(e(I[t],I[t+1]), e(I[t+1],I[t+2]), e(I[t],I[t+2])) > .06) continue;
       keep.push(I[t], I[t+1], I[t+2]); }
-    geo.setIndex(keep); }
+    /* drop floating shards left by the cut: keep only large connected pieces (vertices welded by position so UV seams don't split) */
+    const key = new Map(), weld = new Int32Array(n);
+    for (let i = 0; i < n; i++) { const k = Math.round(P[i*3] * 2000) + ',' + Math.round(P[i*3+1] * 2000) + ',' + Math.round(P[i*3+2] * 2000); let w = key.get(k); if (w === undefined) { w = i; key.set(k, w); } weld[i] = w; }
+    const par = new Int32Array(n).map((_, i) => i), find = x => { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
+    for (let t = 0; t < keep.length; t += 3) { const a = find(weld[keep[t]]), b = find(weld[keep[t+1]]), c = find(weld[keep[t+2]]); par[b] = a; par[find(c)] = a; }
+    const size = new Map(); for (let t = 0; t < keep.length; t += 3) { const r = find(weld[keep[t]]); size.set(r, (size.get(r) || 0) + 1); }
+    const clean = []; for (let t = 0; t < keep.length; t += 3) if (size.get(find(weld[keep[t]])) > 400) clean.push(keep[t], keep[t+1], keep[t+2]);
+    geo.setIndex(clean); }
   geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
   if (/bones/.test(location.search)) { const pal = [0xffffff,0xffff00,0xff0000,0xff8800,0xff00ff,0x0000ff,0x0088ff,0x00ffff,0x00ff00,0x008800,0x004400,0x884400,0x442200,0x000000]; const cols = new Float32Array(n * 3), cc_ = new THREE.Color(); for (let i = 0; i < n; i++) { cc_.set(pal[si[i*4]]); cols.set([cc_.r, cc_.g, cc_.b], i * 3); } geo.setAttribute('color', new THREE.BufferAttribute(cols, 3)); src.material = new THREE.MeshBasicMaterial({vertexColors:true}); }
   const mesh = new THREE.SkinnedMesh(geo, src.material); mesh.frustumCulled = false;
+  /* inner fill: the source surface had holes where the hands rested on the knees; these sit just inside the skin, in the cloth colours */
+  const fills = [], fillMat = c => new THREE.MeshStandardMaterial({color:c, roughness:.92});
+  const trouser = fillMat(0x1c1b20), sleeve = fillMat(0x151418);
+  const fill = (bone, r, mat, shrink = 1) => { const [nm, , h, t] = BONES.find(b => b[0] === bone), a = V3(J[h]), b = V3(J[t]), d = b.clone().sub(a), L = d.length() * shrink;
+    const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, Math.max(.001, L - 2 * r), 6, 14), mat); m.position.copy(d.clone().multiplyScalar(.5)); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()); fills.push([bone, m]); };
+  fill('thN', .052, trouser, .85); fill('thP', .052, trouser, .85); fill('shinN', .045, trouser, .8); fill('shinP', .045, trouser, .8);
+  fill('foN', .03, sleeve, .7); fill('foP', .03, sleeve, .7);
   const skel = new THREE.Skeleton(list);
   mesh.add(bones.hips); mesh.bind(skel);
+  fills.forEach(([b, m]) => bones[b].add(m));
   /* rest world quaternions are identity (bones have no rest rotation), so "aim" = rotate rest direction to the new direction */
   const restDir = {}; BONES.forEach(([name, , h, t]) => restDir[name] = V3(J[t]).sub(V3(J[h])).normalize());
   const _q = new THREE.Quaternion(), _pq = new THREE.Quaternion(), _a = new THREE.Vector3(), _b = new THREE.Vector3();
@@ -621,17 +651,17 @@ function rigCharacter(gltfScene){
   }
   const len = (a, b) => V3(J[a]).distanceTo(V3(J[b]));
   const L = {upN:len('shN','elN'), foN:len('elN','wrN'), upP:len('shP','elP'), foP:len('elP','wrP'), thN:len('hiN','knN'), shinN:len('knN','anN'), thP:len('hiP','knP'), shinP:len('knP','anP')};
-  return {mesh, bones, aim, ik2, L, J, V3, reset(){ list.forEach(b => b.quaternion.identity()); }};
+  return {mesh, bones, fills:fills.map(f => f[1]), aim, ik2, L, J, V3, reset(){ list.forEach(b => b.quaternion.identity()); }};
 }
 
 /* ---------- screen drawing ---------- */
 const face = new Image(); face.src = content.face;
-const baseCanvas = document.createElement('canvas'); baseCanvas.width = 1656; baseCanvas.height = 720;
+const baseCanvas = document.createElement('canvas'); baseCanvas.width = 1720; baseCanvas.height = 720;
 function wrap(g, text, x, y, maxW, lh){ const words = text.split(' '); let line = ''; for (const w of words) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { g.fillText(line, x, y); line = w; y += lh; } else line = t; } g.fillText(line, x, y); return y; }
 function rr(g, x, y, w, h, r){ g.beginPath(); g.roundRect(x, y, w, h, r); }
 function drawBase(){
   /* Illustrator, light UI theme */
-  const g = baseCanvas.getContext('2d'), W = 1656, H = 720, PW_ = 210;
+  const g = baseCanvas.getContext('2d'), W = 1720, H = 720, PW_ = 214;
   const UI = {bar:'#f4f4f4', panel:'#efefef', line:'#d4d4d4', text:'#2c2c2c', mute:'#6e6e6e', paste:'#dcdcdc', head:'#e6e6e6'};
   g.fillStyle = UI.panel; g.fillRect(0, 0, W, H);
   g.fillStyle = UI.bar; g.fillRect(0, 0, W, 34); g.fillStyle = UI.head; g.fillRect(0, 34, W, 30);
@@ -692,12 +722,11 @@ let lenis;
 if (window.Lenis) { lenis = new Lenis({lerp:.09}); lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0); }
 addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; }, {passive:true});
 frameCamera();
-const st = {v:0};
+const st = {v:0}; let aiShown = false; gsap.set(stageAi, {autoAlpha:0});
 gsap.timeline({scrollTrigger:{trigger:hero, start:'top top', end:'+=240%', pin:true, scrub:.9, invalidateOnRefresh:true,
-  onUpdate:self => { if (self.progress > .8) startAbout(); }}})
+  onUpdate:self => { const inside = self.progress > .885; if (inside !== aiShown) { aiShown = inside; gsap.to(stageAi, {autoAlpha:inside ? 1 : 0, duration:inside ? .28 : .2, ease:'power1.out', overwrite:true}); if (inside) startAbout(); } }}})
   .to(st, {v:1, duration:1, ease:'none', onUpdate:() => { prog = st.v; need = true; }}, 0)
-  .fromTo('#foot', {opacity:1, y:0}, {opacity:0, y:30, duration:.14, ease:'power2.in', immediateRender:false}, 0)
-  .to(stageAi, {autoAlpha:1, duration:.035, ease:'none'}, .875);
+  .fromTo('#foot', {opacity:1, y:0}, {opacity:0, y:30, duration:.14, ease:'power2.in', immediateRender:false}, 0);
 let rzT; const onResize = () => { frameCamera(); clearTimeout(rzT); rzT = setTimeout(() => ScrollTrigger.refresh(), 150); };
 addEventListener('resize', onResize); addEventListener('orientationchange', onResize);
 if (window.ResizeObserver) new ResizeObserver(() => { if (cv.clientWidth !== W || cv.clientHeight !== H) frameCamera(); }).observe(cv);
