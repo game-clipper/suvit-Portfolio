@@ -327,7 +327,9 @@ const SG = {"Z0": -0.425, "Z1": -0.165, "Y0": 0.284, "Y1": 0.397, "x": [[0.2674,
 const SCREEN = {c:new THREE.Vector3(0.2739, 0.3405, -0.2950), n:new THREE.Vector3(-1, 0, 0), w:0.2600, h:0.1130};
 const ROOM_BOX = new THREE.Box3(new THREE.Vector3(-.371, 0, -.5), new THREE.Vector3(.371, .717, .5));
 /* the gaming chair's seat, measured from the room model: top at y .175, centre (.05, −.30), facing the desk (+x) */
-const SEAT = {x:.04, y:.175, z:-.30}, CHAR_SCALE = .43, CHAR_HIP = {x:.06, y:.405, z:.008};
+const SEAT = {x:.05, y:.175, z:-.30}, CHAR_SCALE = .43, CHAR_HIP = {x:0, y:.41, z:-.06};
+/* keyboard and mouse on the desk, measured from the room model */
+const KEYB = new THREE.Vector3(.19, .262, -.30), MOUSE = new THREE.Vector3(.195, .268, -.215);
 
 /* Illustrator on the monitor (ultrawide canvas so it fits the curved screen) */
 const screenCanvas = document.createElement('canvas'); screenCanvas.width = 1656; screenCanvas.height = 720;
@@ -341,19 +343,20 @@ const screenMesh = new THREE.Mesh(screenGeo, new THREE.MeshBasicMaterial({map:sc
 screenMesh.material.transparent = true; screenMesh.material.opacity = 0;
 scene.add(screenMesh);
 
-let room, who, charRoot, need = true;
+let room, who, charRoot, rig, hitBox, need = true;
 const roomMats = [];
 screenMesh.renderOrder = 10;
 const whoBase = {y:0, yaw:0};
 Promise.all([load(ROOM_URL, 'room'), load(CHAR_URL, 'char')]).then(([r, c]) => {
   room = r.scene;
   /* keep the baked look: the textures already hold the render's lighting */
-  room.traverse(o => { if (o.isMesh) { const m = o.material; o.material = new THREE.MeshBasicMaterial({map:m.map, color:new THREE.Color(1, 1, 1)}); roomMats.push(o.material); m.dispose(); } });
+  room.traverse(o => { if (o.isMesh) { const m = o.material; o.material = new THREE.MeshBasicMaterial({map:m.map, toneMapped:false}); o.material.map.anisotropy = renderer.capabilities.getMaxAnisotropy(); roomMats.push(o.material); m.dispose(); } });
   scene.add(room);
 
   charRoot = new THREE.Group(); scene.add(charRoot);
-  who = c.scene; charRoot.add(who);
-  who.traverse(o => { if (o.isMesh) { o.material.envMapIntensity = .25; } });
+  rig = rigCharacter(c.scene); who = rig.mesh; charRoot.add(who);
+  who.material.envMapIntensity = .25; who.material.transparent = false;
+  hitBox = new THREE.Mesh(new THREE.BoxGeometry(.5, 1.05, .6), new THREE.MeshBasicMaterial({visible:false})); hitBox.position.set(0, .52, 0); who.add(hitBox);
   /* sit him in the gaming chair, facing the monitor: his hip point lands on the seat */
   charRoot.scale.setScalar(CHAR_SCALE);
   whoBase.yaw = Math.PI / 2; charRoot.rotation.y = whoBase.yaw;
@@ -365,14 +368,20 @@ Promise.all([load(ROOM_URL, 'room'), load(CHAR_URL, 'char')]).then(([r, c]) => {
 
   frameCamera(); ScrollTrigger.refresh();
   gsap.to(loader, {autoAlpha:0, duration:.6, delay:.2, onComplete:() => loader.remove()});
-  gsap.from(camState, {spin:.35, lift:.15, duration:2.2, ease:'expo.out'});
+  gsap.from(cv, {opacity:0, duration:1.2, ease:'power2.out'});
   need = true;
 }).catch(err => { if (pct) pct.textContent = 'Could not load the 3D room'; console.error(err); });
+
+/* ---------- grounding: soft shadow + contact shadow under the room ---------- */
+const shadowTex = (blur, alpha, inset) => { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.filter = `blur(${blur}px)`; g.fillStyle = `rgba(6,2,18,${alpha})`; g.fillRect(inset, inset, 512 - inset * 2, 512 - inset * 2); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+const shadowPlane = (w, d, tex, y, dx, dz) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({map:tex, transparent:true, depthWrite:false, toneMapped:false})); m.rotation.x = -Math.PI / 2; m.position.set(dx, y, dz); m.renderOrder = -1; scene.add(m); return m; };
+shadowPlane(1.5, 1.85, shadowTex(46, .85, 70), -.004, .07, .07);     /* wide, soft, cast toward the front-right */
+shadowPlane(.86, 1.12, shadowTex(10, .95, 30), -.002, .015, .015);    /* tight contact shadow at the base */
 
 /* ---------- post-processing: a soft bloom on the neon ---------- */
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), small ? .3 : .42, .55, .82);
+const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), small ? .18 : .26, .45, .93);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
@@ -396,8 +405,9 @@ function frameCamera(){
     d *= Math.max(mxX / .96, mxY / (usableH / H * .99));
   }
   const portrait = W / H < .9;
-  d *= portrait ? .64 : .8;
-  if (portrait) P.startT.set(.0, .25, -.2);                  /* phones/tablets in portrait: centre on Suvit and the desk */                         /* zoom in ~25%: walls may crop a little at the edges */
+  d *= portrait ? .56 : .7;
+  P.startT.set(.0, .25, -.18);
+  if (portrait) P.startT.set(.03, .25, -.24);                  /* phones/tablets in portrait: centre on Suvit and the desk */                         /* zoom in ~25%: walls may crop a little at the edges */
   P.start.copy(P.startT).addScaledVector(DIR, d);
   P.shift = bot / 2;
   const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
@@ -416,34 +426,32 @@ function place(){
   tmpP.copy(P.start).multiplyScalar(u * u).addScaledVector(P.ctrl, 2 * u * k).addScaledVector(P.end, k * k);
   tmpT.lerpVectors(P.startT, P.endT, Math.min(1, k * 1.35));
   /* intro swing + gentle mouse parallax around the room */
-  const a = (camState.spin + smx * .12) * (1 - k), off = tmpP.clone().sub(tmpT);
-  off.applyAxisAngle(new THREE.Vector3(0, 1, 0), a); off.y += (camState.lift - smy * .08) * (1 - k) * off.length();
-  tmpP.copy(tmpT).add(off);
   camera.position.copy(tmpP); camera.lookAt(tmpT);
   camera.setViewOffset(W, H, 0, P.shift * (1 - k), W, H); camera.updateProjectionMatrix();
   screenMesh.material.opacity = THREE.MathUtils.smoothstep(k, .35, .7);
   /* the flight passes the chair: near the end the screen draws on top and the room fades away around it */
-  const late = THREE.MathUtils.smoothstep(k, .8, .97);
-  screenMesh.material.depthTest = late < .05;
+  const late = THREE.MathUtils.smoothstep(k, .82, .97);
+  screenMesh.material.depthTest = late < .25;
   roomMats.forEach(m => { const tr = late > .001; if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; } m.opacity = 1 - late; m.depthWrite = !tr; });
   if (room) room.visible = late < .999;
-  if (charRoot) charRoot.visible = k < .95;
+  if (who) { const cf = 1 - THREE.MathUtils.smoothstep(k, .42, .6), tr = cf < .999; if (who.material.transparent !== tr) { who.material.transparent = tr; who.material.needsUpdate = true; } who.material.opacity = cf; who.material.depthWrite = !tr; charRoot.visible = cf > .005; }
 }
 
 /* ---------- Suvit: idle life + reacts to you ---------- */
 const bubble = $('#bubble');
-let hop = 0, spin = 0, lookYaw = 0, hiUntil = 0;
+let hop = 0, spin = 0, lookYaw = 0, hiUntil = 0, waveW = 0;
 const lines = ['Hi, I’m Suvit!', 'I design packaging.', 'Scroll to see my work →', 'Tap again, I like it :)'];
 let lineI = 0;
+window.__hi = () => sayHi();
 function sayHi(){
   if (!charRoot) return;
   gsap.killTweensOf(window._hiTw || {});
   window._hiTw = {v:0};
-  gsap.to(window._hiTw, {v:1, duration:2.6, ease:'none', onUpdate:() => { const v = window._hiTw.v; spin = -Math.sin(Math.min(1, v * 1.25) * Math.PI) * 1.9; }});
+  gsap.to(window._hiTw, {v:1, duration:3.2, ease:'none', onUpdate:() => { const v = window._hiTw.v; const ss = THREE.MathUtils.smoothstep; waveW = ss(v, 0, .18) * (1 - ss(v, .82, 1)); spin = -waveW * .5; }});
   bubble.textContent = lines[lineI++ % lines.length]; hiUntil = performance.now() + 2600;
 }
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-const hitChar = e => { if (!who) return false; const r = cv.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, camera); return ray.intersectObject(who, true).length > 0; };
+const hitChar = e => { if (!who) return false; const r = cv.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, camera); return !!hitBox && ray.intersectObject(hitBox, false).length > 0; };
 let downAt = null;
 cv.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
 cv.addEventListener('pointerup', e => { if (!downAt || prog > .05) return; const moved = Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]); downAt = null; if (moved < 8 && hitChar(e)) sayHi(); });
@@ -451,6 +459,35 @@ let hoverTick = 0, hovering = false;
 cv.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || prog > .05) return; const n = performance.now(); if (n - hoverTick < 70) return; hoverTick = n; hovering = hitChar(e); cv.style.cursor = hovering ? 'pointer' : ''; });
 
 const headPos = new THREE.Vector3();
+/* ---------- posing: typing + mouse at the desk, feet on the floor, waving when tapped ---------- */
+const _kw = new THREE.Vector3(), _mw = new THREE.Vector3();
+const lerpV = (a, b, w) => a.clone().lerp(b, w);
+function poseChar(t){
+  if (!rig) return;
+  charRoot.rotation.y = whoBase.yaw + (window.__nospin ? 0 : spin) + Math.sin(t * .45) * .025 * (1 - waveW);
+  charRoot.updateMatrixWorld(true);
+  rig.reset();
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  rig.aim('hips', V(0, 1, .2 - waveW * .15));
+  /* legs: both feet down on the floor, knees under the desk */
+  rig.ik2('thN', 'shinN', rig.L.thN, rig.L.shinN, V(-.11, .06, .2), V(0, .4, 1)); rig.aim('ftN', V(0, -.25, 1));
+  rig.ik2('thP', 'shinP', rig.L.thP, rig.L.shinP, V(.11, .06, .2), V(0, .4, 1)); rig.aim('ftP', V(0, -.25, 1));
+  /* desk targets in his own model space */
+  const keyM = who.worldToLocal(_kw.copy(KEYB).add(V(0, 0, -.03 - .01 * Math.sin(t * 1.3))));
+  const ms = who.worldToLocal(_mw.copy(MOUSE).add(V(.012 * Math.sin(t * .9), 0, .015 * Math.sin(t * 1.7))));
+  const tap = s => Math.max(0, Math.sin(t * 15 + s)) * .018;
+  const toWrist = (p, back) => p.clone().add(V(0, .03, -back));
+  /* right hand (P side) types on the keyboard */
+  rig.ik2('upP', 'foP', rig.L.upP, rig.L.foP, toWrist(keyM, .085).add(V(0, tap(0), 0)), V(1, -1, -.6));
+  rig.aim('haP', V(0, -.3, 1));
+  /* left hand (N side): mouse while working, waves when tapped */
+  const workW = toWrist(ms, .08), waveWrist = V(-.29, .98, .12 + .02 * Math.sin(t * 9));
+  rig.ik2('upN', 'foN', rig.L.upN, rig.L.foN, lerpV(workW, waveWrist, waveW), lerpV(V(-1, -1, -.6), V(-1, -.4, -.4), waveW));
+  rig.aim('haN', lerpV(V(0, -.3, 1), V(Math.sin(t * 10) * .7, 1, .25), waveW));
+  /* head: toward the screen while working, toward you while waving */
+  const neck = who.localToWorld(new THREE.Vector3(0, .8, -.04)), toCam = who.worldToLocal(camera.position.clone()).sub(who.worldToLocal(neck.clone())).normalize();
+  rig.aim('head', lerpV(V(0, 1, .08 + .05 * Math.sin(t * .8)), toCam.clone().multiplyScalar(.75).add(V(0, .65, 0)), waveW));
+}
 let lastT = 0, frameN = 0, curX = 900, curY = 380;
 function loop(t){
   requestAnimationFrame(loop);
@@ -462,10 +499,7 @@ function loop(t){
     if (charRoot && !reduce) {
       /* breathing, a slow sway, and he turns a little toward your cursor */
       lookYaw += ((smx * .9) - lookYaw) * .06;
-      /* working: small lean toward the screen, a little sway, chair swivels to face you when tapped */
-      charRoot.rotation.y = whoBase.yaw + Math.sin(tt * .5) * .05 + spin;
-      who.rotation.x = .04 + Math.sin(tt * 2.1) * .006;
-      who.rotation.z = Math.sin(tt * .8) * .01 + (hovering ? Math.sin(tt * 6) * .008 : 0);
+      poseChar(tt);
     }
     /* on-screen cursor wanders across the artboard */
     curX = 890 + Math.sin(tt * .7) * 420; curY = 380 + Math.sin(tt * 1.3) * 150;
@@ -480,6 +514,114 @@ function loop(t){
   }
   if (!need) return;
   place(); composer.render(); need = false;
+}
+
+/* =====================================================================
+   AUTO-RIG for the Tripo character (a single static mesh).
+   Joints were measured from front/side orthographic renders of the model (model units, height 1, faces +z).
+   Each vertex is bound to the nearest bone segments; colour (skin vs fabric) stops hands on knees fusing with legs.
+   ===================================================================== */
+const J = {
+  hips:[0, .42, -.1], chest:[0, .72, -.07], neck:[0, .78, -.05], headTop:[0, 1.02, -.02],
+  shN:[-.09, .75, -.06], elN:[-.2, .62, -.01], wrN:[-.12, .56, .09], haN:[-.08, .51, .12],
+  shP:[.09, .75, -.06], elP:[.2, .55, -.02], wrP:[.13, .48, .07], haP:[.08, .46, .09],
+  hiN:[-.07, .42, -.08], knN:[-.18, .49, .12], anN:[-.1, .29, .15], toN:[-.12, .24, .27],
+  hiP:[.07, .42, -.08], knP:[.1, .4, .1], anP:[.09, .13, .08], toP:[.09, .04, .2],
+};
+const V3 = a => new THREE.Vector3(...a);
+const BONES = [
+  /* name, parent, head joint, tail joint */
+  ['hips', null, 'hips', 'chest'],
+  ['head', 'hips', 'neck', 'headTop'],
+  ['upN', 'hips', 'shN', 'elN'], ['foN', 'upN', 'elN', 'wrN'], ['haN', 'foN', 'wrN', 'haN'],
+  ['upP', 'hips', 'shP', 'elP'], ['foP', 'upP', 'elP', 'wrP'], ['haP', 'foP', 'wrP', 'haP'],
+  ['thN', 'hips', 'hiN', 'knN'], ['shinN', 'thN', 'knN', 'anN'], ['ftN', 'shinN', 'anN', 'toN'],
+  ['thP', 'hips', 'hiP', 'knP'], ['shinP', 'thP', 'knP', 'anP'], ['ftP', 'shinP', 'anP', 'toP'],
+];
+function rigCharacter(gltfScene){
+  let src; gltfScene.updateMatrixWorld(true); gltfScene.traverse(o => { if (o.isMesh && !src) src = o; });
+  const g0 = src.geometry, m = src.matrixWorld, nm = new THREE.Matrix3().getNormalMatrix(m);
+  const n = g0.attributes.position.count, P = new Float32Array(n * 3), N = new Float32Array(n * 3), v = new THREE.Vector3();
+  for (let i = 0; i < n; i++) { v.fromBufferAttribute(g0.attributes.position, i).applyMatrix4(m); P.set([v.x, v.y, v.z], i * 3);
+    v.fromBufferAttribute(g0.attributes.normal, i).applyMatrix3(nm).normalize(); N.set([v.x, v.y, v.z], i * 3); }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+  geo.setAttribute('uv', g0.attributes.uv); geo.setIndex(g0.index);
+  /* texture colour per vertex: skin vs fabric */
+  const img = src.material.map.image, cc = document.createElement('canvas'); cc.width = 512; cc.height = 512;
+  const cx = cc.getContext('2d', {willReadFrequently:true}); cx.drawImage(img, 0, 0, 512, 512); const px = cx.getImageData(0, 0, 512, 512).data;
+  const uvA = g0.attributes.uv;
+  const isSkin = i => { const u = uvA.getX(i), w = uvA.getY(i), x = Math.min(511, Math.max(0, u * 512 | 0)), y = Math.min(511, Math.max(0, w * 512 | 0)), k = (y * 512 + x) * 4, r = px[k], gg = px[k+1], b = px[k+2];
+    return r > 95 && r > gg + 12 && gg > b - 5 && (r - b) > 25; };
+  /* bones */
+  const bones = {}, list = [];
+  BONES.forEach(([name, parent, h]) => { const b = new THREE.Bone(); b.name = name; const hp = V3(J[h]);
+    if (parent) { b.position.copy(hp.clone().sub(V3(J[BONES.find(x => x[0] === parent)[2]]))); bones[parent].add(b); } else b.position.copy(hp);
+    bones[name] = b; list.push(b); });
+  const segs = BONES.map(([name, , h, t]) => [V3(J[h]), V3(J[t])]);
+  const segD = (p, a, b) => { const ab = b.clone().sub(a), t = THREE.MathUtils.clamp(p.clone().sub(a).dot(ab) / ab.lengthSq(), 0, 1); return p.distanceTo(a.clone().addScaledVector(ab, t)); };
+  const HAND = new Set(['haN', 'haP', 'foN', 'foP']), HEAD = new Set(['head']), LEG = new Set(['thN', 'shinN', 'ftN', 'thP', 'shinP', 'ftP']);
+  const si = new Uint16Array(n * 4), sw = new Float32Array(n * 4), p = new THREE.Vector3();
+  for (let i = 0; i < n; i++) {
+    p.set(P[i*3], P[i*3+1], P[i*3+2]);
+    const skin = isSkin(i);
+    const cand = [];
+    BONES.forEach(([name], bi) => {
+      let d = segD(p, segs[bi][0], segs[bi][1]);
+      if (skin && p.y < .7 && !HAND.has(name)) d += .2;          /* skin below the neck = hands */
+      if (!skin && (name === 'haN' || name === 'haP')) d += .05;  /* fabric is never the hand */
+      if (!skin && p.y < .6 && /^(fo|up)/.test(name) && p.z > -.02) d += .1; /* trousers under the forearms stay legs */
+      if (p.y > .8 && !HEAD.has(name)) d += .12;
+      if (name === 'head' && p.y < .76) d += .2;
+      cand.push([d, bi]);
+    });
+    cand.sort((a, b) => a[0] - b[0]);
+    /* never blend across limbs: an arm vertex follows only its own arm (+ body), a leg vertex only its own leg (+ body) */
+    const grp = bi => { const nm = BONES[bi][0]; return nm === 'hips' || nm === 'head' ? 'core' : nm.endsWith('N') ? (/^(up|fo|ha)/.test(nm) ? 'armN' : 'legN') : (/^(up|fo|ha)/.test(nm) ? 'armP' : 'legP'); };
+    const g0b = grp(cand[0][1]);
+    const ok = c => { const gc = grp(c[1]); return gc === g0b || gc === 'core' || g0b === 'core'; };
+    const okc = cand.filter(ok);
+    const g1 = okc.find(c => grp(c[1]) !== 'core' && grp(c[1]) !== g0b);   /* core vertex: allow only one limb group */
+    const okc2 = g1 ? okc.filter(c => grp(c[1]) === 'core' || grp(c[1]) === grp(g1[1]) || grp(c[1]) === g0b) .filter(c => !(g0b === 'core' && grp(c[1]) !== 'core' && grp(c[1]) !== grp(g1[1]))) : okc;
+    const d0 = okc2[0][0] + 1e-4, top = okc2.slice(0, 3).filter(c => c[0] < d0 * 1.5 + .012);
+    let tot = 0; const ws = top.map(c => { const w = 1 / Math.pow(c[0] + .006, 4); tot += w; return w; });
+    top.forEach((c, k) => { si[i*4+k] = c[1]; sw[i*4+k] = ws[k] / tot; });
+  }
+  /* the hands rest on the knees in the source model, so the surface is fused there: cut triangles that join an arm to a leg */
+  { const grpOf = i => { const nm = BONES[si[i*4]][0]; return nm === 'hips' || nm === 'head' ? 0 : /^(up|fo|ha)/.test(nm) ? (nm.endsWith('N') ? 1 : 2) : (nm.endsWith('N') ? 3 : 4); };
+    const I = geo.index.array, keep = [];
+    for (let t = 0; t < I.length; t += 3) { const g = [grpOf(I[t]), grpOf(I[t+1]), grpOf(I[t+2])]; const arm = g.some(x => x === 1 || x === 2), leg = g.some(x => x === 3 || x === 4), both = g.includes(1) && g.includes(2);
+      const lowCore = [I[t], I[t+1], I[t+2]].some((vi, k) => g[k] === 0 && P[vi*3+1] < .64);
+      if ((arm && leg) || both || (arm && lowCore)) continue;
+      /* long slivers: any triangle that already spans > 6 cm in the rest pose is a fused bridge, not skin */
+      const e = (a, b) => Math.hypot(P[a*3]-P[b*3], P[a*3+1]-P[b*3+1], P[a*3+2]-P[b*3+2]); if (arm && Math.max(e(I[t],I[t+1]), e(I[t+1],I[t+2]), e(I[t],I[t+2])) > .06) continue;
+      keep.push(I[t], I[t+1], I[t+2]); }
+    geo.setIndex(keep); }
+  geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
+  if (/bones/.test(location.search)) { const pal = [0xffffff,0xffff00,0xff0000,0xff8800,0xff00ff,0x0000ff,0x0088ff,0x00ffff,0x00ff00,0x008800,0x004400,0x884400,0x442200,0x000000]; const cols = new Float32Array(n * 3), cc_ = new THREE.Color(); for (let i = 0; i < n; i++) { cc_.set(pal[si[i*4]]); cols.set([cc_.r, cc_.g, cc_.b], i * 3); } geo.setAttribute('color', new THREE.BufferAttribute(cols, 3)); src.material = new THREE.MeshBasicMaterial({vertexColors:true}); }
+  const mesh = new THREE.SkinnedMesh(geo, src.material); mesh.frustumCulled = false;
+  const skel = new THREE.Skeleton(list);
+  mesh.add(bones.hips); mesh.bind(skel);
+  /* rest world quaternions are identity (bones have no rest rotation), so "aim" = rotate rest direction to the new direction */
+  const restDir = {}; BONES.forEach(([name, , h, t]) => restDir[name] = V3(J[t]).sub(V3(J[h])).normalize());
+  const _q = new THREE.Quaternion(), _pq = new THREE.Quaternion(), _a = new THREE.Vector3(), _b = new THREE.Vector3();
+  /* rotate bone so its rest direction points along dir (model space); twist taken from the shortest arc */
+  function aim(name, dir){ const b = bones[name]; b.parent.updateWorldMatrix(true, false);
+    const wq = new THREE.Quaternion().setFromUnitVectors(restDir[name], dir.clone().normalize());
+    const parentQ = b.parent.isBone ? b.parent.getWorldQuaternion(_pq).premultiply(mesh.getWorldQuaternion(_q).invert()) : new THREE.Quaternion();
+    b.quaternion.copy(parentQ.invert().multiply(wq)); b.updateMatrixWorld(true); }
+  const jointPos = name => { const b = bones[name]; b.updateWorldMatrix(true, false); const w = b.getWorldPosition(new THREE.Vector3()); return mesh.worldToLocal(w); };
+  /* 2-bone IK in model space: upper bone u (head A), lower bone l, end effector target T, pole direction */
+  function ik2(u, l, A, B, T, pole){
+    const S = jointPos(u), d0 = T.clone().sub(S); let d = THREE.MathUtils.clamp(d0.length(), Math.abs(A - B) + 1e-3, A + B - 1e-3); d0.normalize();
+    const bend = pole.clone().addScaledVector(d0, -pole.dot(d0)).normalize();
+    const ang = Math.acos(THREE.MathUtils.clamp((A * A + d * d - B * B) / (2 * A * d), -1, 1));
+    const upDir = d0.clone().multiplyScalar(Math.cos(ang)).addScaledVector(bend, Math.sin(ang));
+    aim(u, upDir); const E = S.clone().addScaledVector(upDir, A); aim(l, S.clone().addScaledVector(d0, d).sub(E));
+  }
+  const len = (a, b) => V3(J[a]).distanceTo(V3(J[b]));
+  const L = {upN:len('shN','elN'), foN:len('elN','wrN'), upP:len('shP','elP'), foP:len('elP','wrP'), thN:len('hiN','knN'), shinN:len('knN','anN'), thP:len('hiP','knP'), shinP:len('knP','anP')};
+  return {mesh, bones, aim, ik2, L, J, V3, reset(){ list.forEach(b => b.quaternion.identity()); }};
 }
 
 /* ---------- screen drawing ---------- */
