@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Suvit Dashora — Packaging Design</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: playful studio confidence (3D isometric room), like a designer's own room you get invited into.
+IDEA: Suvit's workroom as a diorama; scrolling walks you up to his MacBook and into Illustrator.
+PICTURE: cut-away room (desk, chair, MacBook Air, his packs on the shelf, his posters on the wall).
+COLOUR and TYPE: soft lilac ground, warm room, his blue→magenta→orange gradient; Archivo Expanded 900 wordmark, Instrument Serif line, Inter UI.
+LAYOUT: wordmark + nav + line on top, room fills the rest, clients along the bottom. Phones crop the room around the laptop.
+*/
+:root{
+  color-scheme:light;
+  --bg:#ebe8f1; --ink:#14121a; --mute:#6b6676;
+  --g1:#4a5fd8; --g2:#e3268c; --g3:#f7941d;
+  --grad:linear-gradient(95deg,var(--g1),var(--g2) 52%,var(--g3));
+  --pad:clamp(14px,2.2vw,32px);
+  --ai-bg:#efefef; --ai-panel:#efefef; --ai-line:#d4d4d4; --ai-text:#2c2c2c; --ai-blue:#1473e6;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--g2);outline-offset:3px;border-radius:4px}
+
+/* ================= HERO ================= */
+.hero{position:relative;height:100svh;overflow:hidden;background:#1b1532;color:#ece9ff}
+.head{position:absolute;left:0;right:0;top:0;padding:10px var(--pad) 0;z-index:3}
+.wm{margin:0;display:flex;align-items:center;justify-content:center;font-family:Archivo,sans-serif;font-stretch:125%;font-weight:900;line-height:.86;letter-spacing:-.02em;white-space:nowrap;font-size:100px}
+.wm > *{flex:none}
+.wm .face{height:.86em;aspect-ratio:1;border-radius:50%;padding:.045em;background:var(--grad);flex:none;margin:0 .06em;position:relative}
+.wm .face img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 12%;background:#fff}
+.wm .face::after{content:"";position:absolute;inset:-.03em;border-radius:50%;border:.02em solid #fff8;pointer-events:none}
+.row{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:16px;margin-top:14px}
+.links{display:flex;gap:16px;font:600 13px/1 Inter;letter-spacing:.02em;text-transform:uppercase;padding-top:6px}
+.links a:hover{color:var(--g2)}
+.line{margin:0;text-align:center;font-family:"Instrument Serif",serif;font-size:clamp(20px,2.1vw,32px);line-height:1.12;max-width:30ch;text-wrap:balance}
+.line em{font-style:italic;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em}
+.talk{justify-self:end;font:600 13px/1 Inter;letter-spacing:.02em;text-transform:uppercase;padding:11px 16px;border-radius:99px;background:var(--ink);color:#fff;transition:background .3s}
+.talk:hover{background:var(--g2)}
+
+.play{position:absolute;left:var(--pad);top:14px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px;border-radius:99px;background:#140f28b3;border:1px solid #ffffff1f;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);max-width:calc(100% - 2 * var(--pad))}
+.play span{font:600 12px Inter;color:#a9a3c9;padding:0 8px 0 10px;white-space:nowrap}
+.play button{font:600 13px Inter;color:#e8e4ff;background:transparent;border:0;border-radius:99px;padding:9px 14px;min-height:38px;cursor:pointer;white-space:nowrap;transition:background .25s,color .25s}
+.play button:hover{background:#ffffff14}.play button.on{background:linear-gradient(95deg,#4a5fd8,#e3268c 55%,#f7941d);color:#fff}
+@media (max-width:600px){.play{top:10px;gap:2px;padding:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;left:10px;max-width:calc(100% - 20px)}.play::-webkit-scrollbar{display:none}.play span{display:none}.play button{font-size:12px;padding:8px 10px;min-height:36px}}
+.loader3d{position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:#1a1130;color:#e9e4ff}
+.loader3d div{display:grid;gap:10px;justify-items:center;font:600 14px Inter}
+.loader3d i{width:min(260px,60vw);height:3px;background:#ffffff22;border-radius:3px;overflow:hidden}
+.loader3d u{display:block;height:100%;background:linear-gradient(90deg,#4a5fd8,#e3268c,#f7941d);transform:scaleX(0);transform-origin:left;transition:transform .2s}
+.loader3d span{font:500 12px Inter;color:#a9a3c9;font-variant-numeric:tabular-nums}
+.bubble{position:absolute;left:0;top:0;z-index:4;pointer-events:none;background:#fff;color:#14121a;font:700 14px Inter;padding:9px 14px;border-radius:16px 16px 16px 4px;box-shadow:0 8px 24px #0004;white-space:nowrap;opacity:0;transition:opacity .25s;margin-top:-10px}
+.bubble.on{opacity:1}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;outline:none}
+.foot{position:absolute;left:0;right:0;bottom:0;padding:0 var(--pad) 14px;z-index:3}
+.note{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--mute);margin-bottom:10px}
+.note b{color:var(--ink);font-weight:600}
+.note .hint{display:flex;align-items:center;gap:8px}
+.note .hint i{width:18px;height:28px;border:1.5px solid var(--ink);border-radius:10px;position:relative}
+.note .hint i::after{content:"";position:absolute;left:50%;top:5px;width:3px;height:6px;margin-left:-1.5px;border-radius:2px;background:var(--ink);animation:wheel 1.6s infinite}
+@keyframes wheel{60%{transform:translateY(8px);opacity:0}100%{opacity:0}}
+.foot{background:linear-gradient(#1b153200,#1b1532f0 45%)}
+.hero .note,.hero .clients small{color:#a9a3c9}.hero .note b{color:#fff}.hero .clients span{color:#e6e2ff}.hero .clients,.hero .cwrap{border-color:#ffffff22}
+.hero .note .hint i{border-color:#fff}.hero .note .hint i::after{background:#fff}
+.clients{display:flex;align-items:center;gap:10px 28px;justify-content:space-between;border-top:1px solid #14121a1a;padding-top:12px;overflow:hidden}
+.clients span{font:800 clamp(13px,1.25vw,19px)/1 Archivo;font-stretch:112%;letter-spacing:-.01em;color:#2b2833;white-space:nowrap;opacity:.8}
+.clients small{font:600 12px Inter;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);white-space:nowrap}
+
+/* ================= ILLUSTRATOR UI ================= */
+.ai{container-type:inline-size;width:100%;height:100%;display:flex;flex-direction:column;background:var(--ai-bg);color:var(--ai-text);font:12px/1.3 Inter,system-ui,sans-serif;overflow:hidden}
+.ai-top{display:flex;align-items:center;gap:14px;height:34px;padding:0 10px;background:#f4f4f4;border-bottom:1px solid var(--ai-line);flex:none}
+.ai-logo{width:22px;height:22px;border-radius:5px;background:#330000;color:#ff9a00;font:700 12px/22px Inter;text-align:center;border:1px solid #ff9a0055;flex:none}
+.ai-menu{display:flex;gap:14px;white-space:nowrap;overflow:hidden}
+.ai-menu span:first-child{font-weight:600}
+.ai-ws{margin-left:auto;white-space:nowrap;color:#6e6e6e}
+.ai-tabs{display:flex;height:30px;background:#e6e6e6;border-bottom:1px solid var(--ai-line);flex:none;overflow:hidden}
+.ai-tabs span{padding:0 14px;display:flex;align-items:center;gap:10px;white-space:nowrap;border-right:1px solid var(--ai-line);color:#6e6e6e}
+.ai-tabs span.on{background:#fff;color:#1d1d1d}
+.ai-tabs span::after{content:"×";color:#9a9a9a}
+.ai-body{flex:1;display:flex;min-height:0}
+.ai-tools{width:44px;flex:none;background:var(--ai-panel);border-right:1px solid var(--ai-line);display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:8px}
+.ai-tools i{width:30px;height:30px;border-radius:4px;display:grid;place-items:center}
+.ai-tools i.on{background:#d0d0d0}
+.ai-tools svg{width:16px;height:16px;fill:none;stroke:#444;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ai-tools .sw{margin-top:8px;width:26px;height:26px;position:relative}
+.ai-tools .sw b,.ai-tools .sw u{position:absolute;width:18px;height:18px;border:1px solid #888}
+.ai-tools .sw b{left:0;top:0;background:var(--grad);z-index:1}
+.ai-tools .sw u{right:0;bottom:0;background:#fff}
+.ai-canvas{flex:1;position:relative;background:#dcdcdc;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:26px 22px 16px}
+.ai-label{position:absolute;left:22px;top:8px;font-size:11px;color:#6e6e6e}
+.ai-board{position:relative;width:100%;height:100%;background:#fff;color:var(--ink);box-shadow:0 2px 14px #0002;display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,4cqi,64px);padding:clamp(24px,3cqi,56px) clamp(28px,3.6cqi,64px);align-items:center}
+.ai-pic{position:relative;aspect-ratio:1;border-radius:50%;padding:clamp(6px,.7cqi,11px);background:var(--grad);width:min(30cqi,52vh)}
+.ai-pic img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 12%;background:#f4f4f4}
+.ai-pic .chip{position:absolute;font:700 clamp(11px,.95cqi,15px)/1 Inter;padding:.6em .9em;border-radius:99px;background:#fff;box-shadow:0 4px 12px #0002;white-space:nowrap}
+.ai-pic .c1{left:-6%;top:12%}.ai-pic .c2{right:-8%;top:44%}.ai-pic .c3{left:6%;bottom:4%}
+.ai-copy h2{margin:0;font:900 clamp(40px,4.6cqi,80px)/1 Archivo;font-stretch:115%;letter-spacing:-.02em}
+.ai-copy h2 span{font:400 clamp(42px,4.8cqi,84px)/1 Pacifico;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 .12em}
+.ai-copy p{margin:.9em 0 1.2em;font-size:clamp(14px,1.25cqi,20px);line-height:1.55;color:#3b3843;max-width:60ch}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{border-radius:clamp(12px,1.2cqi,18px);padding:clamp(12px,1.3cqi,20px) clamp(14px,1.5cqi,22px);color:#fff;font-size:12px;line-height:1.35}
+.card h4{margin:0 0 6px;font:700 11px Inter;text-transform:uppercase;letter-spacing:.06em;opacity:.8}
+.ai-copy .card p{margin:0 0 6px;font-size:clamp(12px,1cqi,16px);line-height:1.35;color:#ffffffc8;max-width:none}.ai-copy .card p:last-child{margin:0}
+.card b{color:#fff}
+.card b{display:block;font-size:13px}
+.card.ed{background:#e4198b}.card.ex{background:#5d3fc4}
+.tools{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.tools span{font:700 12px/1 Inter;padding:8px 10px;border-radius:8px;border:1.5px solid currentColor}
+.tools .t1{color:#ff9a00;background:#330000}.tools .t2{color:#31a8ff;background:#001e36}.tools .t3{color:#ff3366;background:#49021f}
+.ai-panels{width:230px;flex:none;background:var(--ai-panel);border-left:1px solid var(--ai-line);display:flex;flex-direction:column}
+.pn{border-bottom:1px solid var(--ai-line)}
+.pn h5{margin:0;font:600 11px Inter;padding:8px 10px;background:#e6e6e6;color:#2c2c2c;display:flex;justify-content:space-between}
+.pn h5 em{font-style:normal;color:#9a9a9a}
+.props{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px}
+.props label{display:flex;gap:6px;align-items:center;color:#6e6e6e}
+.props output{flex:1;background:#fff;border:1px solid #c8c8c8;border-radius:3px;padding:3px 6px;color:#1d1d1d;font-variant-numeric:tabular-nums}
+.lay{list-style:none;margin:0;padding:4px 0}
+.lay li{display:flex;align-items:center;gap:8px;padding:6px 10px;color:#2c2c2c;transition:background .25s}
+.lay li.on{background:#cfe0fa;color:#0b3e8a}
+.lay li::before{content:"";width:12px;height:8px;border:1.5px solid #8a8a8a;border-radius:50%}
+.lay li i{width:3px;height:14px;background:var(--c);margin-left:auto}
+.sws{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:10px}
+.sws b{aspect-ratio:1;border-radius:2px;border:1px solid #0002}
+.ai-status{height:24px;flex:none;display:flex;align-items:center;gap:18px;padding:0 10px;background:#f4f4f4;border-top:1px solid var(--ai-line);color:#6e6e6e;font-size:11px;white-space:nowrap}
+
+/* selection + cursor */
+.sel{position:absolute;left:0;top:0;width:0;height:0;border:1px solid var(--ai-blue);pointer-events:none;opacity:0;z-index:4}
+.sel i{position:absolute;width:7px;height:7px;background:#fff;border:1px solid var(--ai-blue);margin:-4px 0 0 -4px}
+.sel i:nth-child(1){left:0;top:0}.sel i:nth-child(2){left:50%;top:0}.sel i:nth-child(3){left:100%;top:0}
+.sel i:nth-child(4){left:0;top:100%}.sel i:nth-child(5){left:50%;top:100%}.sel i:nth-child(6){left:100%;top:100%}
+.sel i:nth-child(7){left:0;top:50%}.sel i:nth-child(8){left:100%;top:50%}
+.sel span{position:absolute;left:-1px;top:-20px;background:var(--ai-blue);color:#fff;font:600 10px/1 Inter;padding:4px 6px;white-space:nowrap}
+.cursor{position:absolute;left:0;top:0;width:18px;z-index:5;pointer-events:none;filter:drop-shadow(0 1px 1px #0008)}
+
+/* compact Illustrator (phones / narrow) */
+@container (max-width:760px){
+  .ai-menu,.ai-ws,.ai-panels{display:none}
+  .ai-tools{width:36px}.ai-tools i{width:26px;height:26px}
+  .ai-canvas{padding:24px 10px 10px;align-items:stretch}
+  .ai-board{grid-template-columns:1fr;gap:14px;padding:20px 18px;align-content:start;overflow:auto}
+  .ai-pic{width:min(150px,40cqi);justify-self:center}
+  .ai-pic .chip{display:none}
+  .ai-copy h2{font-size:34px;text-align:center}.ai-copy h2 span{font-size:36px}
+  .ai-copy p{font-size:13px;margin:10px 0 12px}
+  .cards{grid-template-columns:1fr}
+  .ai-status span:nth-child(n+3){display:none}
+}
+
+/* full-screen Illustrator layer inside the pinned hero */
+.stage-ai{position:absolute;inset:0;z-index:4;opacity:0;visibility:hidden}
+.stage-ai.static{position:relative;height:100svh;opacity:1;visibility:visible}
+
+.next{min-height:80vh;display:grid;place-items:center;text-align:center;padding:80px var(--pad);background:#fff}
+.next h2{margin:0;font:900 clamp(32px,5vw,52px)/1.05 Archivo;font-stretch:112%;letter-spacing:-.02em}
+.next p{max-width:48ch;color:var(--mute);margin:10px auto 0}
+
+@media (max-width:700px){
+  .row{grid-template-columns:1fr auto;margin-top:10px}
+  .links a:nth-child(n+3){display:none}
+  .line{grid-column:1/-1;grid-row:2;font-size:21px;margin:4px auto 0}
+  .clients{justify-content:flex-start;animation:mq 18s linear infinite;width:max-content;border:0}
+  .foot .cwrap{overflow:hidden;border-top:1px solid #14121a1a}
+  .note .why{display:none}
+}
+.clients .dup{display:none}
+@media (max-width:700px){.clients .dup{display:contents}}
+@keyframes mq{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+
+<main>
+<section class="hero" id="hero">
+  <div class="loader3d" id="loader"><div><b>Setting up the room</b><i><u id="loadBar"></u></i><span id="loadPct">0%</span></div></div>
+  <div class="bubble" id="bubble"></div>
+  <canvas id="gl" aria-label="3D view of Suvit's design room: desk with a gaming PC, chair, posters and plants"></canvas>
+
+  <div class="foot" id="foot">
+    <div class="note"><span class="why"><b>Tap Suvit</b> to say hi.</span><span class="hint"><i></i>Scroll to step inside</span></div>
+    <div class="cwrap"><div class="clients" id="clients"></div></div>
+  </div>
+
+  <div class="stage-ai" id="stageAi"></div>
+</section>
+
+<section class="next" id="next">
+  <div><h2>Experience.ai comes next</h2><p>Placeholder. After we lock the hero and About, we decide what happens here: another Illustrator tab, or zooming back out to the room.</p></div>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+
+/* ===== CONTENT: each value becomes an editable CMS field ===== */
+const content = {
+  face:"assets/portrait.webp",
+  clients:["ICICI Bank","Range Rover","Titan","Malabar","Tanishq","CoinDCX","Maruti Suzuki","Pidilite"],
+  room:{
+    posters:["assets/poster_tanishq.webp","assets/poster_nathulal.webp","assets/poster_marwar.webp"],
+    shelf:["assets/tanishq.webp","assets/puffkins.webp","assets/marwar.webp","assets/nathulal.webp","assets/cocoa.webp"],
+    desk:{box:"assets/diwali.webp"}
+  },
+  about:{
+    heading:"About", script:"Me",
+    bio:"Hi, I’m Suvit Dashora. I love bringing creativity and fresh ideas into my work. For me, design isn’t just about making things look good — it’s about making them meaningful and right for the client. Outside of design, I enjoy music, movies, and video games, which often inspire new ideas in my projects.",
+    chips:["Packaging","Music","Video games"],
+    education:[["Graphic Design Course","Zee Institute of Creative Arts, Jaipur · 2022–23"],["Bachelor of Computer Application","Sangam University, Bhilwara · 2018–21"]],
+    experience:[["Jr. Graphic Designer · Loyka","Navi Mumbai · June 2024 – Present"],["Jr. Graphic Designer · Surbhi Plast","Jaipur · Aug 2023 – May 2024"]],
+    tools:[["Ai","Illustrator","t1"],["Ps","Photoshop","t2"],["Id","InDesign","t3"]]
+  }
+};
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const cl = content.clients.map(c => `<span>${esc(c)}</span>`).join('');
+$('#clients').innerHTML = `<small>Trusted by</small>${cl}<span class="dup" aria-hidden="true">${cl}</span>`;
+
+/* ---------------- Illustrator UI (full-screen layer after the zoom) ---------------- */
+const icon = d => `<svg viewBox="0 0 16 16"><path d="${d}"/></svg>`;
+const toolIcons = ['M3 2l9 6-4 1 2 5-2 1-2-5-3 3z','M2 14l3-1 8-8-2-2-8 8zM10 4l2 2','M3 3h10M8 3v10M6 13h4','M2.5 3.5h11v9h-11z','M8 2.5a5.5 5.5 0 1 0 0 11a5.5 5.5 0 1 0 0-11z','M3 13c4-1 3-6 7-9l2 2c-3 4-8 3-9 7z','M7 2a5 5 0 1 0 0 10a5 5 0 1 0 0-10zM11 11l3 3','M3 8h10M8 3v10'];
+const A = content.about;
+const LAYERS = ['Heading','Bio','Portrait','Education','Experience','Tools'];
+const LCOL = ['#4a5fd8','#e3268c','#f7941d','#e4198b','#5d3fc4','#31a8ff'];
+const SW = ['#4a5fd8','#e3268c','#f7941d','#1f4f8f','#5a35c9','#f5c400','#d8232a','#3f9a5c','#2d3a9e','#14121a','#ffffff','#c9cdd2'];
+const stageAi = $('#stageAi');
+stageAi.innerHTML = `
+<div class="ai">
+  <div class="ai-top"><span class="ai-logo">Ai</span>
+    <div class="ai-menu"><span>Illustrator</span><span>File</span><span>Edit</span><span>Object</span><span>Type</span><span>Select</span><span>Effect</span><span>View</span><span>Window</span><span>Help</span></div>
+    <span class="ai-ws">Essentials ▾</span></div>
+  <div class="ai-tabs"><span class="on">About.ai @ 100% (RGB/Preview)</span><span>Experience.ai</span><span>Projects.ai</span></div>
+  <div class="ai-body">
+    <div class="ai-tools">${toolIcons.map((d,i)=>`<i class="${i?'':'on'}">${icon(d)}</i>`).join('')}<div class="sw"><b></b><u></u></div></div>
+    <div class="ai-canvas" id="canvas">
+      <span class="ai-label">01 – About</span>
+      <div class="ai-board">
+        <div class="ai-pic" data-sel="Portrait"><img src="${esc(content.face)}" alt="Suvit Dashora">
+          ${A.chips.map((c,i)=>`<span class="chip c${i+1}">${esc(c)}</span>`).join('')}</div>
+        <div class="ai-copy">
+          <h2 data-sel="Heading">${esc(A.heading)}<span>${esc(A.script)}</span></h2>
+          <p data-sel="Bio">${esc(A.bio)}</p>
+          <div class="cards">
+            <div class="card ed" data-sel="Education"><h4>Education</h4>${A.education.map(e=>`<p><b>${esc(e[0])}</b>${esc(e[1])}</p>`).join('')}</div>
+            <div class="card ex" data-sel="Experience"><h4>Experience</h4>${A.experience.map(e=>`<p><b>${esc(e[0])}</b>${esc(e[1])}</p>`).join('')}</div>
+          </div>
+          <div class="tools" data-sel="Tools">${A.tools.map(t=>`<span class="${t[2]}" title="${esc(t[1])}">${esc(t[0])}</span>`).join('')}</div>
+        </div>
+      </div>
+      <div class="sel" id="sel"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span id="selName"></span></div>
+      <svg class="cursor" id="cursor" viewBox="0 0 18 24"><path d="M1 1l15 11-7 1 4 8-3 1.5-4-8-5 5z" fill="#111" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="ai-panels">
+      <div class="pn"><h5>Properties <em>≡</em></h5><div class="props">
+        <label>X<output data-p="x">0</output></label><label>Y<output data-p="y">0</output></label>
+        <label>W<output data-p="w">0</output></label><label>H<output data-p="h">0</output></label></div></div>
+      <div class="pn"><h5>Layers <em>≡</em></h5><ul class="lay">${LAYERS.map((l,i)=>`<li data-layer="${l}" style="--c:${LCOL[i]}">${l}</li>`).join('')}</ul></div>
+      <div class="pn"><h5>Swatches <em>≡</em></h5><div class="sws">${SW.map(c=>`<b style="background:${c}"></b>`).join('')}</div></div>
+    </div>
+  </div>
+  <div class="ai-status"><span>100%</span><span>Artboard 1 of 3</span><span>Selection</span><span>Suvit Dashora — Portfolio 2025</span></div>
+</div>`;
+
+const hero = $('#hero'), foot = $('#foot');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const gsap = window.gsap, ScrollTrigger = window.ScrollTrigger;
+
+const cv = $('#gl'), loader = $('#loader');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({canvas:cv, antialias:true, powerPreference:'high-performance'}); } catch (e) { renderer = null; }
+
+if (!renderer || !gsap) {
+  cv.remove(); loader && loader.remove(); stageAi.classList.add('static'); hero.after(stageAi);
+} else {
+
+const isPhone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 700;
+const small = !/[?&]hq/.test(location.search) && (/[?&]lq/.test(location.search) || isPhone || (navigator.hardwareConcurrency || 8) <= 2);
+renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const scene = new THREE.Scene();
+{ const c = document.createElement('canvas'); c.width = 512; c.height = 512; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(256, 300, 20, 256, 300, 430); gr.addColorStop(0, '#5a3596'); gr.addColorStop(.5, '#311d5c'); gr.addColorStop(1, '#0f0920'); g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
+  const bg = new THREE.CanvasTexture(c); bg.colorSpace = THREE.SRGBColorSpace; scene.background = bg; }
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(renderer), .04).texture;
+const camera = new THREE.PerspectiveCamera(22, 1, .005, 50);
+
+/* lights only affect the character — the room's light is baked into its textures */
+scene.add(new THREE.HemisphereLight(0xe8d2ff, 0x3a1f5e, 1.1));
+const key = new THREE.DirectionalLight(0xffd9f2, 1.5); key.position.set(-1, 1.6, 1.2); scene.add(key);
+const rim = new THREE.DirectionalLight(0x7fa6ff, 1.2); rim.position.set(1, .8, -1); scene.add(rim);
+const neonFill = new THREE.PointLight(0xc04cff, .6, 1.2, 2); scene.add(neonFill);
+
+/* ---------- models ---------- */
+const ROOM_URL = 'models/gaming_room_3d_model.glb', CHAR_URL = 'models/boy_character_3d_model.glb';
+const gl = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const bar = $('#loadBar'), pct = $('#loadPct');
+const progress = {room:0, char:0};
+const showProgress = () => { const p = (progress.room * .54 + progress.char * .46); if (bar) bar.style.transform = `scaleX(${p})`; if (pct) pct.textContent = Math.round(p * 100) + '%'; };
+const loadGlb = (url, k) => new Promise((res, rej) => gl.load(url, g => { progress[k] = 1; showProgress(); res(g); }, e => { if (e.total) { progress[k] = e.loaded / e.total; showProgress(); } }, rej));
+/* fallback for hosts that will not serve .glb: the same model packed as a JS module next to it */
+const loadPacked = async (url, k) => { const b64 = (await import('./' + url + '.js')).default, bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); progress[k] = 1; showProgress(); return new Promise((res, rej) => gl.parse(bin.buffer, '', res, rej)); };
+const load = (url, k) => loadGlb(url, k).catch(() => loadPacked(url, k));
+
+/* the monitor's screen in the room model (found by ray-picking the model) */
+const SCREEN = {c:new THREE.Vector3(.2722, .3345, -.3035), n:new THREE.Vector3(-1, 0, 0), w:.262, h:.106};
+const ROOM_BOX = new THREE.Box3(new THREE.Vector3(-.371, 0, -.5), new THREE.Vector3(.371, .717, .5));
+const CHAR_SPOT = {x:-.22, z:.27, scale:.3};
+
+/* Illustrator on the monitor (ultrawide canvas so it fits the curved screen) */
+const screenCanvas = document.createElement('canvas'); screenCanvas.width = 1780; screenCanvas.height = 720;
+const screenTex = new THREE.CanvasTexture(screenCanvas); screenTex.colorSpace = THREE.SRGBColorSpace; screenTex.anisotropy = 8;
+const screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(SCREEN.w, SCREEN.h), new THREE.MeshBasicMaterial({map:screenTex, toneMapped:false, color:new THREE.Color(.92, .92, .95)}));
+screenMesh.position.copy(SCREEN.c).addScaledVector(SCREEN.n, .004); screenMesh.lookAt(screenMesh.position.clone().add(SCREEN.n));
+screenMesh.material.transparent = true; screenMesh.material.opacity = 0;
+scene.add(screenMesh);
+
+let room, who, charRoot, need = true;
+const roomMats = [];
+screenMesh.renderOrder = 10;
+const whoBase = {y:0, yaw:0};
+Promise.all([load(ROOM_URL, 'room'), load(CHAR_URL, 'char')]).then(([r, c]) => {
+  room = r.scene;
+  /* keep the baked look: the textures already hold the render's lighting */
+  room.traverse(o => { if (o.isMesh) { const m = o.material; o.material = new THREE.MeshBasicMaterial({map:m.map, color:new THREE.Color(1, 1, 1)}); roomMats.push(o.material); m.dispose(); } });
+  scene.add(room);
+
+  charRoot = new THREE.Group(); scene.add(charRoot);
+  who = c.scene; charRoot.add(who);
+  who.traverse(o => { if (o.isMesh) { o.material.envMapIntensity = .5; } });
+  charRoot.position.set(CHAR_SPOT.x, .024, CHAR_SPOT.z); charRoot.scale.setScalar(CHAR_SPOT.scale);
+  whoBase.yaw = Math.atan2(-1, 1) + .15;            /* face the camera, turned a little toward the desk */
+  charRoot.rotation.y = whoBase.yaw;
+  who.rotation.x = -.12;            /* lean back a touch so his face reads from the high camera */
+  neonFill.position.set(CHAR_SPOT.x - .05, .3, CHAR_SPOT.z + .15);
+  /* soft contact shadow under the stools */
+  const sh = new THREE.Mesh(new THREE.PlaneGeometry(.34, .34), new THREE.MeshBasicMaterial({transparent:true, depthWrite:false, map:(() => { const cc = document.createElement('canvas'); cc.width = cc.height = 128; const g = cc.getContext('2d'); const gr = g.createRadialGradient(64, 64, 6, 64, 64, 64); gr.addColorStop(0, 'rgba(20,0,40,.55)'); gr.addColorStop(1, 'rgba(20,0,40,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(cc); })()}));
+  sh.rotation.x = -Math.PI / 2; sh.position.set(CHAR_SPOT.x, .033, CHAR_SPOT.z); scene.add(sh);
+
+  frameCamera(); ScrollTrigger.refresh();
+  gsap.to(loader, {autoAlpha:0, duration:.6, delay:.2, onComplete:() => loader.remove()});
+  gsap.from(camState, {spin:.35, lift:.15, duration:2.2, ease:'expo.out'});
+  gsap.from(charRoot.position, {y:.35, duration:1.1, delay:.5, ease:'bounce.out'});
+  need = true;
+}).catch(err => { if (pct) pct.textContent = 'Could not load the 3D room'; console.error(err); });
+
+/* ---------- post-processing: a soft bloom on the neon ---------- */
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), small ? .3 : .42, .55, .82);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+/* ---------- camera: 3/4 view of the whole room → scroll curves round to face the monitor ---------- */
+const DIR = new THREE.Vector3(-1, .9, 1).normalize();
+const P = {start:new THREE.Vector3(), startT:new THREE.Vector3(), end:new THREE.Vector3(), endT:new THREE.Vector3(), ctrl:new THREE.Vector3()};
+const camState = {spin:0, lift:0};
+let W = 1, H = 1;
+/* fit to what is really there: the floor's 4 corners + the tops of the two walls (the open front corner is empty air) */
+const corners = () => { const b = ROOM_BOX; return [[b.min.x, 0, b.min.z], [b.max.x, 0, b.min.z], [b.min.x, 0, b.max.z], [b.max.x, 0, b.max.z], [b.min.x, b.max.y, b.min.z], [b.max.x, b.max.y, b.min.z], [b.max.x, b.max.y, b.max.z]].map(p => new THREE.Vector3(...p)); };
+function frameCamera(){
+  W = Math.max(1, cv.clientWidth); H = Math.max(1, cv.clientHeight);
+  renderer.setSize(W, H, false); composer.setSize(W, H); camera.aspect = W / H;
+  const bot = foot.offsetHeight + 10, usableH = Math.max(120, H - bot - 20);
+  P.startT.copy(ROOM_BOX.getCenter(new THREE.Vector3())); P.startT.y = .3;
+  /* fit the whole room: iterate distance until every corner is inside the frame */
+  let d = 2;
+  for (let i = 0; i < 6; i++) {
+    camera.position.copy(P.startT).addScaledVector(DIR, d); camera.lookAt(P.startT); camera.updateMatrixWorld(); camera.updateProjectionMatrix();
+    let mxX = 0, mxY = 0; corners().forEach(c => { const p = c.clone().project(camera); mxX = Math.max(mxX, Math.abs(p.x)); mxY = Math.max(mxY, Math.abs(p.y)); });
+    d *= Math.max(mxX / .96, mxY / (usableH / H * .99));
+  }
+  P.start.copy(P.startT).addScaledVector(DIR, d);
+  P.shift = bot / 2;
+  const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const dEnd = Math.sqrt(Math.min(SCREEN.h / (2 * t), SCREEN.w / (2 * t * camera.aspect)) * Math.max(SCREEN.h / (2 * t), SCREEN.w / (2 * t * camera.aspect)));   /* screen covers the whole view at the end */
+  P.endT.copy(SCREEN.c); P.end.copy(SCREEN.c).addScaledVector(SCREEN.n, dEnd);
+  P.ctrl.copy(SCREEN.c).addScaledVector(SCREEN.n, dEnd * 5).add(new THREE.Vector3(0, .12, .12));
+  need = true;
+}
+
+let prog = 0, mx = 0, my = 0, smx = 0, smy = 0;
+const tmpP = new THREE.Vector3(), tmpT = new THREE.Vector3();
+const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+function place(){
+  if (window.__cam) { camera.position.set(...window.__cam[0]); camera.lookAt(...window.__cam[1]); camera.clearViewOffset(); camera.updateProjectionMatrix(); return; }
+  const k = ease(Math.min(1, prog / .86)), u = 1 - k;
+  tmpP.copy(P.start).multiplyScalar(u * u).addScaledVector(P.ctrl, 2 * u * k).addScaledVector(P.end, k * k);
+  tmpT.lerpVectors(P.startT, P.endT, Math.min(1, k * 1.35));
+  /* intro swing + gentle mouse parallax around the room */
+  const a = (camState.spin + smx * .12) * (1 - k), off = tmpP.clone().sub(tmpT);
+  off.applyAxisAngle(new THREE.Vector3(0, 1, 0), a); off.y += (camState.lift - smy * .08) * (1 - k) * off.length();
+  tmpP.copy(tmpT).add(off);
+  camera.position.copy(tmpP); camera.lookAt(tmpT);
+  camera.setViewOffset(W, H, 0, P.shift * (1 - k), W, H); camera.updateProjectionMatrix();
+  screenMesh.material.opacity = THREE.MathUtils.smoothstep(k, .35, .7);
+  /* the flight passes the chair: near the end the screen draws on top and the room fades away around it */
+  const late = THREE.MathUtils.smoothstep(k, .8, .97);
+  screenMesh.material.depthTest = late < .05;
+  roomMats.forEach(m => { const tr = late > .001; if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; } m.opacity = 1 - late; m.depthWrite = !tr; });
+  if (room) room.visible = late < .999;
+  if (charRoot) charRoot.visible = k < .95;
+}
+
+/* ---------- Suvit: idle life + reacts to you ---------- */
+const bubble = $('#bubble');
+let hop = 0, spin = 0, lookYaw = 0, hiUntil = 0;
+const lines = ['Hi, I’m Suvit!', 'I design packaging.', 'Scroll to see my work →', 'Tap again, I like it :)'];
+let lineI = 0;
+function sayHi(){
+  if (!charRoot) return;
+  gsap.killTweensOf(window._hiTw || {});
+  window._hiTw = {v:0};
+  gsap.to(window._hiTw, {v:1, duration:1.15, ease:'power2.out', onUpdate:() => { const v = window._hiTw.v; hop = Math.sin(v * Math.PI) * .09; spin = v * Math.PI * 2; }});
+  bubble.textContent = lines[lineI++ % lines.length]; hiUntil = performance.now() + 2600;
+}
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+const hitChar = e => { if (!who) return false; const r = cv.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, camera); return ray.intersectObject(who, true).length > 0; };
+let downAt = null;
+cv.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
+cv.addEventListener('pointerup', e => { if (!downAt || prog > .05) return; const moved = Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]); downAt = null; if (moved < 8 && hitChar(e)) sayHi(); });
+let hoverTick = 0, hovering = false;
+cv.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || prog > .05) return; const n = performance.now(); if (n - hoverTick < 70) return; hoverTick = n; hovering = hitChar(e); cv.style.cursor = hovering ? 'pointer' : ''; });
+
+const headPos = new THREE.Vector3();
+let lastT = 0, frameN = 0, curX = 900, curY = 380;
+function loop(t){
+  requestAnimationFrame(loop);
+  if (document.hidden) return;
+  const tt = t / 1000, dt = Math.min(.05, tt - lastT); lastT = tt;
+  if (cv.clientWidth !== W || cv.clientHeight !== H) frameCamera();
+  if (prog < .98) {
+    smx += (mx - smx) * .05; smy += (my - smy) * .05;
+    if (charRoot && !reduce) {
+      /* breathing, a slow sway, and he turns a little toward your cursor */
+      lookYaw += ((smx * .9) - lookYaw) * .06;
+      charRoot.position.y = .024 + hop;
+      charRoot.rotation.y = whoBase.yaw + lookYaw * .35 + Math.sin(tt * .6) * .04 + spin;
+      const br = 1 + Math.sin(tt * 2.2) * .008;
+      who.scale.set(1 / Math.sqrt(br), br, 1 / Math.sqrt(br));
+      who.rotation.z = Math.sin(tt * .8) * .012 + (hovering ? Math.sin(tt * 6) * .01 : 0);
+    }
+    /* on-screen cursor wanders across the artboard */
+    curX = 890 + Math.sin(tt * .7) * 420; curY = 380 + Math.sin(tt * 1.3) * 150;
+    if ((frameN++ & 1) === 0) drawScreen();
+    need = true;
+  }
+  /* speech bubble follows his head */
+  if (charRoot && bubble) {
+    const show = performance.now() < hiUntil && prog < .05;
+    bubble.classList.toggle('on', show);
+    if (show) { headPos.set(0, 1.08, 0); charRoot.localToWorld(headPos); headPos.project(camera); bubble.style.transform = `translate(${(headPos.x * .5 + .5) * W}px, ${(-headPos.y * .5 + .5) * H}px) translate(-50%, -100%)`; }
+  }
+  if (!need) return;
+  place(); composer.render(); need = false;
+}
+
+/* ---------- screen drawing ---------- */
+const face = new Image(); face.src = content.face;
+const baseCanvas = document.createElement('canvas'); baseCanvas.width = 1780; baseCanvas.height = 720;
+function wrap(g, text, x, y, maxW, lh){ const words = text.split(' '); let line = ''; for (const w of words) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { g.fillText(line, x, y); line = w; y += lh; } else line = t; } g.fillText(line, x, y); return y; }
+function rr(g, x, y, w, h, r){ g.beginPath(); g.roundRect(x, y, w, h, r); }
+function drawBase(){
+  /* Illustrator, light UI theme */
+  const g = baseCanvas.getContext('2d'), W = 1780, H = 720, PW_ = 220;
+  const UI = {bar:'#f4f4f4', panel:'#efefef', line:'#d4d4d4', text:'#2c2c2c', mute:'#6e6e6e', paste:'#dcdcdc', head:'#e6e6e6'};
+  g.fillStyle = UI.panel; g.fillRect(0, 0, W, H);
+  g.fillStyle = UI.bar; g.fillRect(0, 0, W, 34); g.fillStyle = UI.head; g.fillRect(0, 34, W, 30);
+  g.fillStyle = UI.line; g.fillRect(0, 33, W, 1); g.fillRect(0, 63, W, 1);
+  g.fillStyle = '#330000'; rr(g, 10, 6, 22, 22, 5); g.fill(); g.fillStyle = '#ff9a00'; g.font = '700 12px Inter'; g.fillText('Ai', 14, 21);
+  g.fillStyle = UI.text; g.font = '12px Inter'; ['Illustrator','File','Edit','Object','Type','Select','Effect','View','Window','Help'].reduce((x, m) => (g.fillText(m, x, 21), x + g.measureText(m).width + 14), 46);
+  g.fillStyle = '#ffffff'; g.fillRect(0, 34, 230, 30); g.fillStyle = UI.text; g.fillText('About.ai @ 100% (RGB/Preview)', 14, 53);
+  g.fillStyle = UI.mute; g.fillText('Experience.ai', 244, 53); g.fillText('Projects.ai', 368, 53);
+  g.fillStyle = UI.panel; g.fillRect(0, 64, 44, H - 88); g.fillRect(W - PW_, 64, PW_, H - 88);
+  g.fillStyle = UI.line; g.fillRect(44, 64, 1, H - 88); g.fillRect(W - PW_, 64, 1, H - 88);
+  for (let i = 0; i < 8; i++) { g.fillStyle = i ? '#e2e2e2' : '#d0d0d0'; rr(g, 8, 74 + i * 34, 28, 28, 4); g.fill(); g.fillStyle = '#8a8a8a'; g.fillRect(17, 83 + i * 34, 10, 10); }
+  g.fillStyle = UI.paste; g.fillRect(45, 64, W - PW_ - 45, H - 88);
+  g.fillStyle = UI.bar; g.fillRect(0, H - 24, W, 24); g.fillStyle = UI.line; g.fillRect(0, H - 24, W, 1); g.fillStyle = UI.mute; g.font = '11px Inter'; g.fillText('100%      Artboard 1 of 3      Selection', 10, H - 8);
+  g.font = '600 11px Inter'; let py = 64;
+  [['Properties', 56], ['Layers', 186], ['Swatches', 90]].forEach(([n, h]) => { g.fillStyle = UI.head; g.fillRect(W - PW_ + 1, py, PW_, 26); g.fillStyle = UI.text; g.fillText(n, W - PW_ + 10, py + 17); py += 26 + h; });
+  g.font = '12px Inter'; LAYERS.forEach((l, i) => { const y = 64 + 26 + 56 + 26 + 22 + i * 28; g.fillStyle = UI.text; g.fillText(l, W - PW_ + 28, y); g.fillStyle = LCOL[i]; g.fillRect(W - 14, y - 12, 3, 14); });
+  SW.forEach((c, i) => { g.fillStyle = c; g.fillRect(W - PW_ + 10 + (i % 6) * 31, 64 + 26 + 56 + 26 + 186 + 26 + 10 + Math.floor(i / 6) * 31, 26, 26); g.strokeStyle = '#0002'; g.strokeRect(W - PW_ + 10 + (i % 6) * 31, 64 + 26 + 56 + 26 + 186 + 26 + 10 + Math.floor(i / 6) * 31, 26, 26); });
+  /* big white artboard */
+  const bx = 64, by = 86, bwid = W - PW_ - 45 - 38, bh = H - 24 - by - 16;
+  g.fillStyle = UI.mute; g.font = '11px Inter'; g.fillText('01 – About', bx, by - 8);
+  g.shadowColor = '#0003'; g.shadowBlur = 12; g.fillStyle = '#fff'; g.fillRect(bx, by, bwid, bh); g.shadowBlur = 0;
+  const r = 172, cx = bx + 40 + r, cy = by + bh / 2;
+  const gr = g.createLinearGradient(cx - r, cy, cx + r, cy); gr.addColorStop(0, '#4a5fd8'); gr.addColorStop(.52, '#e3268c'); gr.addColorStop(1, '#f7941d');
+  g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill();
+  g.save(); g.beginPath(); g.arc(cx, cy, r - 9, 0, 7); g.clip(); g.fillStyle = '#f4f4f4'; g.fill();
+  if (face.complete && face.naturalWidth) { const s = (r - 9) * 2, ar = face.naturalWidth / face.naturalHeight; g.drawImage(face, cx - s / 2, cy - s / 2 - s * .04, s, s / ar); }
+  g.restore();
+  const tx = cx + r + 46, tw = bx + bwid - tx - 36;
+  g.fillStyle = '#14121a'; g.font = '900 64px Archivo'; g.fillText('About', tx, by + 112);
+  const aw = g.measureText('About ').width; const gr2 = g.createLinearGradient(tx + aw, 0, tx + aw + 100, 0); gr2.addColorStop(0, '#4a5fd8'); gr2.addColorStop(.5, '#e3268c'); gr2.addColorStop(1, '#f7941d');
+  g.fillStyle = gr2; g.font = '66px Pacifico'; g.fillText('Me', tx + aw, by + 110);
+  g.fillStyle = '#3b3843'; g.font = '17px Inter'; const yEnd = wrap(g, A.bio, tx, by + 156, tw, 26);
+  const cyy = yEnd + 26, cw = (tw - 14) / 2;
+  [['#e4198b', 'EDUCATION', A.education], ['#5d3fc4', 'EXPERIENCE', A.experience]].forEach(([c, t, items], k) => {
+    const x = tx + k * (cw + 14); g.fillStyle = c; rr(g, x, cyy, cw, 168, 16); g.fill();
+    g.fillStyle = '#ffffffcc'; g.font = '700 12px Inter'; g.fillText(t, x + 16, cyy + 26);
+    let yy = cyy + 52; items.forEach(([a, b]) => { g.fillStyle = '#fff'; g.font = '700 14px Inter'; yy = wrap(g, a, x + 16, yy, cw - 32, 18) + 18; g.fillStyle = '#ffffffc8'; g.font = '13px Inter'; yy = wrap(g, b, x + 16, yy, cw - 32, 17) + 24; });
+  });
+  [['#330000', '#ff9a00', 'Ai'], ['#001e36', '#31a8ff', 'Ps'], ['#49021f', '#ff3366', 'Id']].forEach(([bg, fg, t], i) => { g.fillStyle = bg; rr(g, tx + i * 50, cyy + 184, 42, 36, 8); g.fill(); g.fillStyle = fg; g.font = '700 15px Inter'; g.fillText(t, tx + i * 50 + 12, cyy + 208); });
+}
+const sctx = screenCanvas.getContext('2d');
+function drawScreen(){
+  sctx.drawImage(baseCanvas, 0, 0);
+  sctx.strokeStyle = '#1473e6'; sctx.lineWidth = 2; sctx.strokeRect(curX - 130, curY - 28, 200, 50);
+  sctx.save(); sctx.translate(curX, curY);
+  sctx.fillStyle = '#111'; sctx.strokeStyle = '#fff'; sctx.lineWidth = 2.4;
+  sctx.beginPath(); sctx.moveTo(0, 0); sctx.lineTo(0, 30); sctx.lineTo(8, 23); sctx.lineTo(14, 36); sctx.lineTo(19, 34); sctx.lineTo(13, 21); sctx.lineTo(23, 21); sctx.closePath(); sctx.stroke(); sctx.fill();
+  sctx.restore();
+  screenTex.needsUpdate = true;
+}
+drawBase(); drawScreen();
+Promise.all([document.fonts.load('56px Pacifico'), document.fonts.load('900 54px Archivo'), document.fonts.load('15px Inter'), new Promise(r => face.complete ? r() : (face.onload = face.onerror = r))])
+  .then(() => { drawBase(); drawScreen(); need = true; });
+
+/* ---------------- scroll ---------------- */
+gsap.registerPlugin(ScrollTrigger);
+let lenis;
+if (window.Lenis) { lenis = new Lenis({lerp:.09}); lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0); }
+addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; }, {passive:true});
+frameCamera();
+const st = {v:0};
+gsap.timeline({scrollTrigger:{trigger:hero, start:'top top', end:'+=240%', pin:true, scrub:.9, invalidateOnRefresh:true,
+  onUpdate:self => { if (self.progress > .8) startAbout(); }}})
+  .to(st, {v:1, duration:1, ease:'none', onUpdate:() => { prog = st.v; need = true; }}, 0)
+  .fromTo('#foot', {opacity:1, y:0}, {opacity:0, y:30, duration:.14, ease:'power2.in', immediateRender:false}, 0)
+  .to(stageAi, {autoAlpha:1, duration:.035, ease:'none'}, .875);
+let rzT; const onResize = () => { frameCamera(); clearTimeout(rzT); rzT = setTimeout(() => ScrollTrigger.refresh(), 150); };
+addEventListener('resize', onResize); addEventListener('orientationchange', onResize);
+if (window.ResizeObserver) new ResizeObserver(() => { if (cv.clientWidth !== W || cv.clientHeight !== H) frameCamera(); }).observe(cv);
+requestAnimationFrame(loop);
+gsap.from('#foot > *', {opacity:0, y:12, duration:.8, delay:.6, stagger:.1});
+
+/* ---------------- inside Illustrator: cursor selects each layer ---------------- */
+let started = false;
+function startAbout(){
+  if (started) return; started = true;
+  const canvas = $('#canvas'), sel = $('#sel'), cur = $('#cursor'), selName = $('#selName');
+  const outs = [...stageAi.querySelectorAll('.props output')], layers = [...stageAi.querySelectorAll('.lay li')];
+  gsap.from(canvas.querySelectorAll('.ai-board > *, .ai-copy > *'), {y:18, opacity:0, duration:.7, stagger:.06, ease:'power3.out'});
+  gsap.set(cur, {x:canvas.clientWidth * .8, y:canvas.clientHeight * .9});
+  const loopTl = gsap.timeline({repeat:-1, delay:.6});
+  [...canvas.querySelectorAll('[data-sel]')].forEach(el => {
+    loopTl.add(() => {
+      const c = canvas.getBoundingClientRect(), r = el.getBoundingClientRect();
+      const box = {x:r.left - c.left, y:r.top - c.top, w:r.width, h:r.height};
+      gsap.to(cur, {x:box.x + box.w * .7, y:box.y + box.h * .6, duration:.7, ease:'power3.inOut'});
+      gsap.to(sel, {x:box.x, y:box.y, width:box.w, height:box.h, opacity:1, duration:.45, delay:.55, ease:'power3.out'});
+      gsap.delayedCall(.55, () => {
+        selName.textContent = el.dataset.sel;
+        layers.forEach(li => li.classList.toggle('on', li.dataset.layer === el.dataset.sel));
+        const v = {x:Math.round(box.x), y:Math.round(box.y), w:Math.round(box.w), h:Math.round(box.h)};
+        outs.forEach(o => o.textContent = v[o.dataset.p] + ' px');
+      });
+    }).to({}, {duration:2.2});
+  });
+}
+}
+</script>
+
+</body>
+</html>
