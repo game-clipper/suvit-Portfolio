@@ -323,23 +323,32 @@ const load = (url, k) => loadGlb(url, k).catch(() => loadPacked(url, k));
 /* the monitor's screen in the room model (found by ray-picking the model) */
 /* monitor screen measured by ray-scanning the room model: it is curved and a little skewed */
 const SG = {"Z0": -0.4465, "Z1": -0.1635, "Y0": 0.2815, "Y1": 0.4, "x": [[0.2646, 0.2659, 0.2671, 0.2683, 0.2694, 0.2703, 0.2712, 0.272, 0.2727, 0.2734, 0.2739, 0.2743, 0.2747, 0.275, 0.2752, 0.2752, 0.2752, 0.2752, 0.275, 0.2747, 0.2744, 0.2739, 0.2734, 0.2728], [0.2648, 0.2661, 0.2673, 0.2685, 0.2696, 0.2705, 0.2714, 0.2722, 0.273, 0.2736, 0.2741, 0.2746, 0.2749, 0.2752, 0.2754, 0.2755, 0.2755, 0.2754, 0.2752, 0.275, 0.2746, 0.2742, 0.2736, 0.273], [0.265, 0.2663, 0.2676, 0.2687, 0.2698, 0.2708, 0.2717, 0.2725, 0.2732, 0.2738, 0.2743, 0.2748, 0.2751, 0.2754, 0.2756, 0.2757, 0.2757, 0.2756, 0.2754, 0.2752, 0.2748, 0.2744, 0.2739, 0.2733], [0.2652, 0.2665, 0.2678, 0.2689, 0.27, 0.271, 0.2719, 0.2727, 0.2734, 0.274, 0.2746, 0.275, 0.2754, 0.2756, 0.2758, 0.2759, 0.2759, 0.2758, 0.2757, 0.2754, 0.2751, 0.2746, 0.2741, 0.2735], [0.2654, 0.2667, 0.268, 0.2691, 0.2702, 0.2712, 0.2721, 0.2729, 0.2736, 0.2742, 0.2748, 0.2752, 0.2756, 0.2759, 0.276, 0.2761, 0.2761, 0.2761, 0.2759, 0.2756, 0.2753, 0.2749, 0.2743, 0.2737], [0.2656, 0.2669, 0.2682, 0.2693, 0.2704, 0.2714, 0.2723, 0.2731, 0.2738, 0.2744, 0.275, 0.2754, 0.2758, 0.2761, 0.2763, 0.2764, 0.2764, 0.2763, 0.2761, 0.2759, 0.2755, 0.2751, 0.2746, 0.274], [0.2658, 0.2671, 0.2684, 0.2696, 0.2706, 0.2716, 0.2725, 0.2733, 0.274, 0.2747, 0.2752, 0.2757, 0.276, 0.2763, 0.2765, 0.2766, 0.2766, 0.2765, 0.2764, 0.2761, 0.2758, 0.2753, 0.2748, 0.2742], [0.266, 0.2674, 0.2686, 0.2698, 0.2708, 0.2718, 0.2727, 0.2735, 0.2743, 0.2749, 0.2754, 0.2759, 0.2762, 0.2765, 0.2767, 0.2768, 0.2768, 0.2767, 0.2766, 0.2763, 0.276, 0.2756, 0.275, 0.2744], [0.2662, 0.2676, 0.2688, 0.27, 0.2711, 0.272, 0.2729, 0.2737, 0.2745, 0.2751, 0.2756, 0.2761, 0.2765, 0.2767, 0.2769, 0.277, 0.277, 0.277, 0.2768, 0.2766, 0.2762, 0.2758, 0.2753, 0.2747], [0.2664, 0.2678, 0.269, 0.2702, 0.2713, 0.2723, 0.2732, 0.274, 0.2747, 0.2753, 0.2759, 0.2763, 0.2767, 0.277, 0.2772, 0.2773, 0.2773, 0.2772, 0.277, 0.2768, 0.2764, 0.276, 0.2755, 0.2749], [0.2666, 0.268, 0.2692, 0.2704, 0.2715, 0.2725, 0.2734, 0.2742, 0.2749, 0.2755, 0.2761, 0.2765, 0.2769, 0.2772, 0.2774, 0.2775, 0.2775, 0.2774, 0.2773, 0.277, 0.2767, 0.2762, 0.2757, 0.2751], [0.2669, 0.2682, 0.2695, 0.2706, 0.2717, 0.2727, 0.2736, 0.2744, 0.2751, 0.2758, 0.2763, 0.2768, 0.2771, 0.2774, 0.2776, 0.2777, 0.2777, 0.2776, 0.2775, 0.2772, 0.2769, 0.2765, 0.276, 0.2753]]};
-const SCREEN = {c:new THREE.Vector3(0.2760, 0.3407, -0.3050), n:new THREE.Vector3(-1, 0, 0), w:0.2830, h:0.1185};
+const SCREEN = {c:new THREE.Vector3(0.2715, 0.3362, -0.3040), n:new THREE.Vector3(-1, 0, 0), w:0.2740, h:0.1097, up:new THREE.Vector3(0, 1, -0.0329).normalize()};
 const ROOM_BOX = new THREE.Box3(new THREE.Vector3(-.371, 0, -.5), new THREE.Vector3(.371, .717, .5));
 /* the gaming chair's seat, measured from the room model: top at y .175, centre (.05, −.30), facing the desk (+x) */
 /* measured: seat top y .177 over x .02–.125; backrest front x ≈ .015; armrest pads y .22–.235, inner faces z −.375 / −.243; desk edge x .148, top .247, underside .23 */
-const SEAT = {x:.095, y:.183, z:-.299}, CHAR_SCALE = .4, CHAR_HIP = {x:0, y:.385, z:-.1};
+const SEAT = {x:.087, y:.186, z:-.292}, CHAR_SCALE = .46, CHAR_HIP = {x:0, y:.385, z:-.1};
 /* keyboard and mouse on the desk, measured from the room model */
 const KEYB = new THREE.Vector3(.205, .256, -.33), MOUSE = new THREE.Vector3(.205, .262, -.215);
 
 /* Illustrator on the monitor (ultrawide canvas so it fits the curved screen) */
-const screenCanvas = document.createElement('canvas'); screenCanvas.width = 1720; screenCanvas.height = 720;
+const screenCanvas = document.createElement('canvas'); screenCanvas.width = 1800; screenCanvas.height = 720;
 const screenTex = new THREE.CanvasTexture(screenCanvas); screenTex.colorSpace = THREE.SRGBColorSpace; screenTex.anisotropy = 8;
-const screenGeo = (() => { const NY = SG.x.length, NZ = SG.x[0].length, pos = [], uv = [], idx = [];
-  for (let j = 0; j < NY; j++) for (let k = 0; k < NZ; k++) { const v = j / (NY - 1), u = k / (NZ - 1);
-    pos.push(SG.x[j][k] - .0015, SG.Y0 + (SG.Y1 - SG.Y0) * v, SG.Z0 + (SG.Z1 - SG.Z0) * u); uv.push(u, v); }
-  for (let j = 0; j < NY - 1; j++) for (let k = 0; k < NZ - 1; k++) { const a = j * NZ + k, b = a + 1, c = a + NZ, d = c + 1; idx.push(a, c, b, b, c, d); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); return g; })();
-const screenMesh = new THREE.Mesh(screenGeo, new THREE.MeshBasicMaterial({map:screenTex, toneMapped:false, side:THREE.DoubleSide, color:new THREE.Color(.8, .8, .83)}));
+/* monitor front rebuilt from a ray-scan of the room model (fit error 0.2 mm): curved surface, ~2° roll, clean bezel over the model's lumpy one */
+const MON = {"coef": [0.24919, -0.153451, -0.293915, 0.024347, 0.010939], "outer": {"zL": -0.4455, "zR": -0.1625, "botL": 0.2722, "botR": 0.2815, "topL": 0.3905, "topR": 0.4005}};
+const monX = (y, z) => { const c = MON.coef; return c[0] + c[1] * z + c[2] * z * z + c[3] * y + c[4] * y * z; };
+const BEZEL = .0045;
+function monPatch(grow, dx, NU = 40, NV = 14){
+  const o = MON.outer, zL = o.zL - grow, zR = o.zR + grow, pos = [], uv = [], idx = [];
+  for (let j = 0; j < NV; j++) for (let k = 0; k < NU; k++) { const u = k / (NU - 1), v = j / (NV - 1), z = zL + (zR - zL) * u, t = (z - o.zL) / (o.zR - o.zL);
+    const bot = o.botL + (o.botR - o.botL) * t - grow, top = o.topL + (o.topR - o.topL) * t + grow, y = bot + (top - bot) * v;
+    pos.push(monX(y, z) - dx, y, z); uv.push(u, v); }
+  for (let j = 0; j < NV - 1; j++) for (let k = 0; k < NU - 1; k++) { const a = j * NU + k, b = a + 1, c = a + NU, d = c + 1; idx.push(a, c, b, b, c, d); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); return g; }
+const bezel = new THREE.Mesh(monPatch(.003, .0032), new THREE.MeshBasicMaterial({color:0x0c0b10, side:THREE.DoubleSide}));
+scene.add(bezel);
+const screenGeo = monPatch(-BEZEL, .0042);
+const screenMesh = new THREE.Mesh(screenGeo, new THREE.MeshBasicMaterial({map:screenTex, toneMapped:false, side:THREE.DoubleSide, color:new THREE.Color(.86, .86, .89)}));
 /* Illustrator is on the monitor from the very first frame */
 scene.add(screenMesh);
 
@@ -412,7 +421,7 @@ function frameCamera(){
   P.shift = bot / 2;
   const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   const tE = Math.tan(THREE.MathUtils.degToRad(END_FOV / 2));
-  const dEnd = Math.min(SCREEN.h / (2 * tE), SCREEN.w / (2 * tE * camera.aspect)) * .87;   /* screen over-fills the view: no room visible around it */
+  const dEnd = Math.min(SCREEN.h / (2 * tE), SCREEN.w / (2 * tE * camera.aspect)) * .8;   /* screen over-fills the view: no room visible around it */
   P.endT.copy(SCREEN.c); P.end.copy(SCREEN.c).addScaledVector(SCREEN.n, dEnd);
   /* arc in from above the chair (never behind it), then settle square-on to the monitor */
   P.ctrl.set(SCREEN.c.x - .3, .62, SCREEN.c.z + .05);
@@ -423,11 +432,12 @@ let prog = 0, mx = 0, my = 0, smx = 0, smy = 0;
 const tmpP = new THREE.Vector3(), tmpT = new THREE.Vector3();
 const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 function place(){
-  if (window.__cam) { camera.fov = 30; camera.position.set(...window.__cam[0]); camera.lookAt(...window.__cam[1]); camera.clearViewOffset(); camera.updateProjectionMatrix(); return; }
+  if (window.__cam) { camera.up.set(0, 1, 0); camera.fov = 30; camera.position.set(...window.__cam[0]); camera.lookAt(...window.__cam[1]); camera.clearViewOffset(); camera.updateProjectionMatrix(); return; }
   const k = ease(Math.min(1, prog / .86)), u = 1 - k;
   tmpP.copy(P.start).multiplyScalar(u * u).addScaledVector(P.ctrl, 2 * u * k).addScaledVector(P.end, k * k);
   tmpT.lerpVectors(P.startT, P.endT, Math.min(1, k * 1.25));
   camera.fov = START_FOV + (END_FOV - START_FOV) * THREE.MathUtils.smoothstep(k, .25, 1);
+  camera.up.set(0, 1, 0).lerp(SCREEN.up, THREE.MathUtils.smoothstep(k, .5, 1)).normalize();
   camera.position.copy(tmpP); camera.lookAt(tmpT);
   camera.setViewOffset(W, H, 0, P.shift * (1 - k), W, H); camera.updateProjectionMatrix();
 
@@ -467,10 +477,10 @@ function poseChar(t){
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
   const toM = w => who.worldToLocal(w.clone());
   /* back against the backrest, leaning a little toward the screen (OSHA/ergonomic upright posture) */
-  rig.aim('hips', V(0, 1, .14 + .012 * Math.sin(t * 2.1)));
-  /* legs: thighs ~horizontal, shins vertical, feet flat on the floor */
-  rig.ik2('thN', 'shinN', rig.L.thN, rig.L.shinN, V(-.065, .13, .18), V(0, .45, 1)); rig.aim('ftN', V(0, -.12, 1));
-  rig.ik2('thP', 'shinP', rig.L.thP, rig.L.shinP, V(.06, .13, .18), V(0, .45, 1)); rig.aim('ftP', V(0, -.12, 1));
+  rig.aim('hips', V(0, 1, .0 + .012 * Math.sin(t * 2.1)));
+  /* legs: thighs level on the seat, knees ~90°, shins vertical, feet flat on the floor */
+  rig.ik2('thN', 'shinN', rig.L.thN, rig.L.shinN, V(-.07, .173, .27), V(0, .35, 1)); rig.aim('ftN', V(0, -.12, 1));
+  rig.ik2('thP', 'shinP', rig.L.thP, rig.L.shinP, V(.055, .17, .225), V(0, .35, 1)); rig.aim('ftP', V(0, -.12, 1));
   /* arms: elbows near the body at ~90–110°, forearms level just above the desk, wrists straight */
   const tap = Math.max(0, Math.sin(t * 14)) * .006 + Math.max(0, Math.sin(t * 9.3 + 1)) * .004;
   const wrP = toM(V(KEYB.x - .018, KEYB.y + .024 + tap, KEYB.z + .004 * Math.sin(t * 1.7)));
@@ -491,10 +501,11 @@ const mouse3 = new THREE.Vector3();
 window.__rigCheck = () => { if (!who) return null; const v = new THREE.Vector3(), c = {desk:0, seat:0, arm:0, back:0, floor:0, n:0}, n = who.geometry.attributes.position.count;
   for (let i = 0; i < n; i += 2) { who.getVertexPosition(i, v); who.localToWorld(v); c.n++;
     if (v.x > .152 && v.y > .231 && v.y < .245 && v.z > -.45 && v.z < -.1) { c.desk++; const bn = BONES[who.geometry.attributes.skinIndex.getX(i)][0]; c.db = c.db || {}; c.db[bn] = (c.db[bn] || 0) + 1; c.dy = c.dy || [9, 0, 9, 0]; c.dy = [Math.min(c.dy[0], v.x), Math.max(c.dy[1], v.x), Math.min(c.dy[2], v.z), Math.max(c.dy[3], v.z)]; }
-    if (v.x > .03 && v.x < .12 && v.y > .14 && v.y < .172 && v.z > -.35 && v.z < -.265) c.seat++;
+    if (v.x > .03 && v.x < .12 && v.y > .14 && v.y < .172 && v.z > -.35 && v.z < -.265) { c.seat++; const bn = BONES[who.geometry.attributes.skinIndex.getX(i)][0]; c.sb = c.sb || {}; c.sb[bn] = (c.sb[bn] || 0) + 1; c.sr = c.sr || [9,0,9,0]; c.sr = [Math.min(c.sr[0], v.x), Math.max(c.sr[1], v.x), Math.min(c.sr[2], v.y), Math.max(c.sr[3], v.y)]; }
     if (v.x > .02 && v.x < .09 && ((v.y > .219 && v.y < .234 && ((v.z > -.398 && v.z < -.378) || (v.z > -.24 && v.z < -.212))) || (v.x > .043 && v.x < .067 && v.y > .185 && v.y < .219 && ((v.z > -.37 && v.z < -.36) || (v.z > -.246 && v.z < -.236))))) { c.arm++; const bn = BONES[who.geometry.attributes.skinIndex.getX(i)][0]; c.ab = c.ab || {}; const key = bn + (v.y > .219 ? '-pad' : '-post') + (v.z > -.3 ? 'Near' : 'Far'); c.ab[key] = (c.ab[key] || 0) + 1; c.ay = c.ay || [9, 0, 9, 0]; c.ay = [Math.min(c.ay[0], v.x), Math.max(c.ay[1], v.x), Math.min(c.ay[2], v.y), Math.max(c.ay[3], v.y)]; }
     if (v.x < .005 && v.y > .22 && v.y < .39 && v.z > -.355 && v.z < -.265) c.back++;
-    if (v.y < .028) c.floor++; }
+    if (v.y < .028) c.floor++; c.minY = Math.min(c.minY ?? 9, v.y);
+    if (v.y > .24 && v.y < .36 && v.z > -.34 && v.z < -.27) { const g = v.x - (.012 - (v.y - .24) * .42); c.gap = Math.min(c.gap ?? 9, g); } }
   const j = n_ => { const b = rig.bones[n_]; const p = b.getWorldPosition(new THREE.Vector3()); return p.toArray().map(x => +x.toFixed(3)); };
   c.joints = {hips:j('hips'), shP:j('upP'), elP:j('foP'), wrP:j('haP'), elN:j('foN'), wrN:j('haN'), knN:j('shinN'), anN:j('ftN')}; return c; };
 let lastT = 0, frameN = 0, curX = 900, curY = 380;
@@ -656,12 +667,12 @@ function rigCharacter(gltfScene){
 
 /* ---------- screen drawing ---------- */
 const face = new Image(); face.src = content.face;
-const baseCanvas = document.createElement('canvas'); baseCanvas.width = 1720; baseCanvas.height = 720;
+const baseCanvas = document.createElement('canvas'); baseCanvas.width = 1800; baseCanvas.height = 720;
 function wrap(g, text, x, y, maxW, lh){ const words = text.split(' '); let line = ''; for (const w of words) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { g.fillText(line, x, y); line = w; y += lh; } else line = t; } g.fillText(line, x, y); return y; }
 function rr(g, x, y, w, h, r){ g.beginPath(); g.roundRect(x, y, w, h, r); }
 function drawBase(){
   /* Illustrator, light UI theme */
-  const g = baseCanvas.getContext('2d'), W = 1720, H = 720, PW_ = 214;
+  const g = baseCanvas.getContext('2d'), W = 1800, H = 720, PW_ = 220;
   const UI = {bar:'#f4f4f4', panel:'#efefef', line:'#d4d4d4', text:'#2c2c2c', mute:'#6e6e6e', paste:'#dcdcdc', head:'#e6e6e6'};
   g.fillStyle = UI.panel; g.fillRect(0, 0, W, H);
   g.fillStyle = UI.bar; g.fillRect(0, 0, W, 34); g.fillStyle = UI.head; g.fillRect(0, 34, W, 30);
