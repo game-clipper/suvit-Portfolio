@@ -184,11 +184,8 @@ a{color:inherit;text-decoration:none}
 .ph-h .w{display:inline-block;white-space:nowrap}
 .ph-h .c{display:inline-block;transform-origin:50% 100%;will-change:transform}
 .ph-h .hl{position:relative;color:var(--red)}
-.ph-h .hl::after{content:"";position:absolute;left:.02em;right:.06em;bottom:.02em;height:.09em;border-radius:1em;background:var(--red);transform:scaleX(var(--ul,0));transform-origin:0 50%}
 .ph-sub{margin:clamp(12px,1.4vw,20px) auto 0;font-weight:500;font-size:clamp(15px,min(1.25vw,2.3vh),20px);line-height:1.5;color:#5d5766;max-width:46ch}
 .ph-sub .sw{display:inline-block}
-.ph-hint{margin-top:clamp(14px,1.6vw,22px);display:inline-flex;align-items:center;gap:10px;font:600 14px/1 "Plus Jakarta Sans",sans-serif;color:var(--ink2);background:#fff;border:1px solid #ece4ea;border-radius:999px;padding:8px 14px 8px 8px;box-shadow:0 6px 20px -10px #c0232466;cursor:pointer}
-.ph-hint kbd{font:800 11px/1 "Plus Jakarta Sans",sans-serif;letter-spacing:.06em;color:#fff;background:var(--red);border-radius:7px;padding:7px 9px;box-shadow:0 3px 0 #7d1013}
 .ph-stage{position:absolute;bottom:0;left:0;width:1000px;aspect-ratio:2880/1320;z-index:2}
 .ph-stage > *, .ph-body > *{position:absolute;display:block;max-width:none}
 .ph-stage img{height:auto}
@@ -208,7 +205,9 @@ a{color:inherit;text-decoration:none}
 .ph-wipe span{font:800 clamp(28px,4vw,56px)/1 "Plus Jakarta Sans",sans-serif;letter-spacing:-.04em;color:#fff;opacity:0}
 .ph.ready .ph-stage,.ph.ready .ph-copy{visibility:visible}
 .ph:not(.ready) .ph-stage,.ph:not(.ready) .ph-copy{visibility:hidden}
-@media (max-width:600px){.ph-hint{font-size:13px}.ph-h{font-size:clamp(40px,12.4vw,60px)}.ph-sub{font-size:16px}}
+html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavior:none}
+.ph.entered{display:none}
+@media (max-width:600px){.ph-h{font-size:clamp(40px,12.4vw,60px)}.ph-sub{font-size:16px}}
 @media (min-aspect-ratio:8/5) and (min-width:900px){
   .ph-h{font-size:clamp(38px,min(4.6vw,9vh),96px)}
   .ph-h .ln{display:inline}.ph-h .ln + .ln{margin-left:.28em}
@@ -228,11 +227,10 @@ a{color:inherit;text-decoration:none}
 
 <main>
 <section class="ph" id="hero" aria-label="Intro">
-  <header class="ph-top"><a class="ph-logo" href="#hero" id="phLogo">SD<i></i></a></header>
+  <header class="ph-top"><a class="ph-logo" href="#" id="phLogo">SD<i></i></a></header>
   <div class="ph-copy" id="phCopy">
     <h1 class="ph-h" id="phTitle"></h1>
     <p class="ph-sub" id="phSub"></p>
-    <button class="ph-hint" id="phHint" type="button"><kbd>ENTER</kbd><span id="phHintText"></span></button>
   </div>
   <div class="ph-stage" id="phStage">
     <div class="ph-body" id="phBody">
@@ -256,10 +254,9 @@ a{color:inherit;text-decoration:none}
 /* ===== PRESS ENTER HERO ===== */
 {
 const heroContent = {           // each value becomes an editable CMS field
-  title: "Press Start. Let's Create.",
-  highlight: "Create.",
+  title: "Press Enter. Let's Create.",
+  highlight: ["Enter.", "Create."],      // words shown in red
   sub: "Step into my world of creative ideas, thoughtful designs, and unexpected possibilities.",
-  hint: "or click the key to step in",
   target: "#about"
 };
 const $ = s => document.querySelector(s);
@@ -271,14 +268,32 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 // each sentence on its own line ("Press Start." / "Let's Create.")
 const lines = heroContent.title.match(/[^.!?]+[.!?]*/g).map(l => l.trim()).filter(Boolean);
 $('#phTitle').innerHTML = lines.map(l => '<span class="ln">' + l.split(' ').map(w =>
-  `<span class="w${w === heroContent.highlight ? ' hl' : ''}">${[...w].map(c => `<span class="c">${esc(c)}</span>`).join('')}</span>`).join(' ') + '</span>').join('');
+  `<span class="w${heroContent.highlight.includes(w) ? ' hl' : ''}">${[...w].map(c => `<span class="c">${esc(c)}</span>`).join('')}</span>`).join(' ') + '</span>').join('');
 $('#phSub').innerHTML = heroContent.sub.split(' ').map(w => `<span class="sw">${esc(w)}</span>`).join(' ');
-$('#phHintText').textContent = heroContent.hint;
+
+// the page stays on the hero until ENTER is pressed
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+scrollTo(0, 0);
+document.documentElement.classList.add('ph-locked');
+let entered = false;
+const block = e => { if (!entered) e.preventDefault(); };
+addEventListener('wheel', block, {passive:false});
+addEventListener('touchmove', block, {passive:false});
+addEventListener('keydown', e => { if (!entered && [' ','PageDown','PageUp','ArrowDown','ArrowUp','Home','End'].includes(e.key)) e.preventDefault(); });
+// once inside, the hero is removed so scrolling up cannot bring it back
+function enterSite(){
+  entered = true;
+  hero.classList.add('entered');
+  document.documentElement.classList.remove('ph-locked');
+  scrollTo({top:0, behavior:'instant'});
+}
+$('#phLogo').addEventListener('click', e => { e.preventDefault(); scrollTo({top:0, behavior:'smooth'}); });
 $('#phTitle').setAttribute('aria-label', heroContent.title);
 
 // layout: text on top, art fills the rest, centred on the character
 const ART_CX = 1430 / 2880, RATIO = 2880 / 1320;
 function layout(){
+  if (entered) return;
   const ar = innerWidth / innerHeight;
   const side = ar > 1.45 && innerHeight < 560;   // phones held sideways
   hero.classList.toggle('side', side);
@@ -322,21 +337,18 @@ function intro(){
   hero.classList.add('ready');
   g.set(key, {filter:'brightness(1)'});
   for (let i = 0; i < ARM_N; i++) if (i !== ARM_REST) loadFrame(i);   // preload the press frames
-  if (reduce){ $('#phTitle').style.setProperty('--ul', 1); return; }
+  if (reduce) return;
   const tl = g.timeline({defaults:{ease:'power4.out'}});
   tl.from('.ph-h .c', {yPercent:110, rotationX:-85, opacity:0, duration:.9, stagger:.028})
-    .to('#phTitle', {'--ul':1, duration:.7, ease:'power3.inOut'}, '-=.35')
     .from('.ph-sub .sw', {y:14, opacity:0, filter:'blur(6px)', duration:.6, stagger:.025}, .35)
     .from('.ph-kb', {yPercent:40, opacity:0, duration:1.1}, .1)
     .from([body, arm], {yPercent:i => i ? 14 * 1320 / 740 : 14, opacity:0, duration:1.1}, .25)          // body + arm move as one piece
-    .from(key, {yPercent:60, opacity:0, duration:.9, ease:'back.out(2.2)'}, .55)
-    .from('#phHint', {y:12, opacity:0, duration:.6}, 1.0);
+    .from(key, {yPercent:60, opacity:0, duration:.9, ease:'back.out(2.2)'}, .55);
 }
 
 function press(){
-  if (busy) return; busy = true;
-  const target = $(heroContent.target);
-  if (!g || reduce){ target.scrollIntoView(); busy = false; return; }
+  if (busy || entered) return; busy = true;
+  if (!g || reduce){ enterSite(); busy = false; return; }
   const r = key.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
   const wipe = $('#phWipe');
   const tl = g.timeline({onComplete:() => { busy = false; }});
@@ -352,18 +364,15 @@ function press(){
     .set(wipe, {clipPath:`circle(0px at ${cx}px ${cy}px)`}, 'hit+=.15')
     .to(wipe, {clipPath:`circle(${Math.hypot(innerWidth, innerHeight) * 1.05}px at ${cx}px ${cy}px)`, duration:.7, ease:'power3.inOut'}, 'hit+=.15')
     .to('#phWipe span', {opacity:1, y:0, duration:.3}, '-=.2')
-    .add(() => { const t = target.getBoundingClientRect().top + scrollY; scrollTo({top:t, behavior:'instant'}); })
+    .add(enterSite)
     .to('#phWipe span', {opacity:0, duration:.2}, '+=.15')
     .to(wipe, {clipPath:`circle(0px at 50% 50%)`, duration:.6, ease:'power3.inOut'})
-    .add(() => { g.set(stage, {y:0}); });
 }
 key.addEventListener('click', press);
-$('#phHint').addEventListener('click', press);
 addEventListener('keydown', e => {
   if (e.key !== 'Enter' || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.target.closest && e.target.closest('button,a,input,textarea,select,[contenteditable]')) return;
-  const r = hero.getBoundingClientRect();
-  if (r.bottom < innerHeight * .5) return;   // only while the hero is on screen
+  if (entered) return;
   e.preventDefault(); press();
 });
 
