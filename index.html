@@ -6,7 +6,7 @@
 <title>Suvit Dashora — Packaging Design</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Pacifico&family=Plus+Jakarta+Sans:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
 /*
 VOICE: playful studio confidence (3D isometric room), like a designer's own room you get invited into.
@@ -172,23 +172,71 @@ a{color:inherit;text-decoration:none}
 @media (max-width:700px){.clients .dup{display:contents}}
 @keyframes mq{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
-.hero-empty{min-height:70vh;height:auto;display:grid;place-items:center;text-align:center;padding:80px 24px;background:#f5f3f0;color:#14121a}
-.hx-k{margin:0 0 10px;font:600 13px Inter;color:#8a8494}
-.hx-t{margin:0;font:900 clamp(32px,5vw,56px)/1.05 Archivo;letter-spacing:-.02em}
-.hx-p{margin:14px auto 0;max-width:46ch;color:#6b6676}
+
+/* ================= PRESS ENTER HERO ================= */
+.ph{--red:#c02324;--ink2:#17131c;position:relative;height:max(100svh,600px);overflow:hidden;background:#fdf9fb;color:var(--ink2);font-family:"Plus Jakarta Sans",Inter,sans-serif}
+.ph-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;padding:clamp(14px,2.4vw,30px) clamp(16px,3vw,44px);z-index:5}
+.ph-logo{font-weight:800;font-size:clamp(22px,2vw,30px);letter-spacing:-.04em;line-height:1;display:inline-flex;align-items:center;gap:.08em}
+.ph-logo i{width:.24em;height:.24em;border-radius:50%;background:var(--red);display:inline-block;align-self:flex-end;margin-bottom:.1em}
+.ph-copy{position:absolute;left:0;right:0;top:0;text-align:center;padding:0 20px;z-index:4}
+.ph-h{margin:0 auto;font-weight:800;font-size:clamp(38px,5.6vw,92px);line-height:1.02;letter-spacing:-.045em}
+.ph-h .ln{display:block}
+.ph-h .w{display:inline-block;white-space:nowrap}
+.ph-h .c{display:inline-block;transform-origin:50% 100%;will-change:transform}
+.ph-h .hl{position:relative;color:var(--red)}
+.ph-h .hl::after{content:"";position:absolute;left:.02em;right:.06em;bottom:.02em;height:.09em;border-radius:1em;background:var(--red);transform:scaleX(var(--ul,0));transform-origin:0 50%}
+.ph-sub{margin:clamp(12px,1.4vw,20px) auto 0;font-weight:500;font-size:clamp(15px,1.25vw,20px);line-height:1.5;color:#5d5766;max-width:40ch}
+.ph-sub .sw{display:inline-block}
+.ph-hint{margin-top:clamp(14px,1.6vw,22px);display:inline-flex;align-items:center;gap:10px;font:600 14px/1 "Plus Jakarta Sans",sans-serif;color:var(--ink2);background:#fff;border:1px solid #ece4ea;border-radius:999px;padding:8px 14px 8px 8px;box-shadow:0 6px 20px -10px #c0232466;cursor:pointer}
+.ph-hint kbd{font:800 11px/1 "Plus Jakarta Sans",sans-serif;letter-spacing:.06em;color:#fff;background:var(--red);border-radius:7px;padding:7px 9px;box-shadow:0 3px 0 #7d1013}
+.ph-stage{position:absolute;bottom:0;left:0;width:1000px;aspect-ratio:2880/1320;z-index:2}
+.ph-stage.fade .ph-kb{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+.ph-stage > *, .ph-body > *{position:absolute;display:block;max-width:none}
+.ph-stage img{height:auto}
+.ph-body{inset:0;transform-origin:50% 80%}
+.ph-char{left:22.049%;top:4.015%;width:54.097%}
+.ph-arm{left:50.417%;top:37.348%;width:25.799%;transform-origin:82% 5%}
+.ph-kb{left:.035%;top:51.59%;width:99.93%}
+.ph-glow{left:33%;top:81%;width:34%;height:17%;border-radius:40%;background:radial-gradient(closest-side,#ff3b3baa,#ff3b3b00);filter:blur(18px);opacity:.55;pointer-events:none}
+.ph-enter{left:31.597%;top:80.076%;width:36.771%;padding:0;margin:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ph-enter img{width:100%;display:block;pointer-events:none}
+.ph-enter:focus-visible{outline:3px solid var(--red);outline-offset:4px;border-radius:24px}
+.ph-ring{left:50%;top:88%;width:20%;aspect-ratio:1;margin:-10% 0 0 -10%;border-radius:50%;border:3px solid var(--red);opacity:0;pointer-events:none}
+.ph-wipe{position:fixed;inset:0;z-index:100;background:var(--red,#c02324);pointer-events:none;clip-path:circle(0 at 50% 50%);display:grid;place-items:center}
+.ph-wipe span{font:800 clamp(28px,4vw,56px)/1 "Plus Jakarta Sans",sans-serif;letter-spacing:-.04em;color:#fff;opacity:0}
+.ph.ready .ph-stage,.ph.ready .ph-copy{visibility:visible}
+.ph:not(.ready) .ph-stage,.ph:not(.ready) .ph-copy{visibility:hidden}
+@media (max-width:600px){.ph-hint{font-size:13px}.ph-h{font-size:clamp(40px,12.4vw,60px)}.ph-sub{font-size:16px}}
+.ph.side{height:100svh;min-height:320px}
+.ph.side .ph-copy{right:auto;width:48%;text-align:left;padding-left:clamp(16px,4vw,48px)}
+.ph.side .ph-sub{margin-left:0}
+.ph.side .ph-h{font-size:clamp(30px,5.2vw,64px)}
+.ph.side .ph-stage.fade .ph-kb{-webkit-mask-image:linear-gradient(90deg,transparent 18%,#000 42%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent 18%,#000 42%,#000 88%,transparent)}
 .about-sec .stage-ai.static{position:relative;height:min(100svh,900px);opacity:1;visibility:visible}
 </style>
 </head>
 <body>
 
 <main>
-<section class="hero hero-empty" id="hero">
-  <div>
-    <p class="hx-k">Hero section</p>
-    <h1 class="hx-t">New direction to be chosen</h1>
-    <p class="hx-p">The 3D room has been removed. We'll pick the new hero together before anything is built.</p>
+<section class="ph" id="hero" aria-label="Intro">
+  <header class="ph-top"><a class="ph-logo" href="#hero" id="phLogo">SD<i></i></a></header>
+  <div class="ph-copy" id="phCopy">
+    <h1 class="ph-h" id="phTitle"></h1>
+    <p class="ph-sub" id="phSub"></p>
+    <button class="ph-hint" id="phHint" type="button"><kbd>ENTER</kbd><span id="phHintText"></span></button>
+  </div>
+  <div class="ph-stage" id="phStage">
+    <div class="ph-body" id="phBody">
+      <img class="ph-char" src="assets/hero/character.webp" alt="Illustrated Suvit sitting behind a giant keyboard" width="1558" height="1020" fetchpriority="high">
+      <img class="ph-arm" id="phArm" src="assets/hero/arm.webp" alt="" width="743" height="640">
+    </div>
+    <img class="ph-kb" src="assets/hero/keyboard.webp" alt="" width="2878" height="639">
+    <div class="ph-glow" id="phGlow"></div>
+    <button class="ph-enter" id="phEnter" type="button" aria-label="Press Enter to go to the About section"><img src="assets/hero/enter.webp" alt="" width="1059" height="252"></button>
+    <span class="ph-ring" id="phRing"></span>
   </div>
 </section>
+<div class="ph-wipe" id="phWipe" aria-hidden="true"><span>About me</span></div>
 
 <section class="about-sec" id="about">
   <div class="stage-ai static" id="stageAi"></div>
@@ -196,6 +244,137 @@ a{color:inherit;text-decoration:none}
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+/* ===== PRESS ENTER HERO ===== */
+{
+const heroContent = {           // each value becomes an editable CMS field
+  title: "Press Start. Let's Create.",
+  highlight: "Create.",
+  sub: "Step into my world of creative ideas, thoughtful designs, and unexpected possibilities.",
+  hint: "or click the key to step in",
+  target: "#about"
+};
+const $ = s => document.querySelector(s);
+const hero = $('#hero'), stage = $('#phStage'), copy = $('#phCopy'), arm = $('#phArm'), key = $('#phEnter'), body = $('#phBody');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// build headline: words -> chars, highlighted word in red
+// each sentence on its own line ("Press Start." / "Let's Create.")
+const lines = heroContent.title.match(/[^.!?]+[.!?]*/g).map(l => l.trim()).filter(Boolean);
+$('#phTitle').innerHTML = lines.map(l => '<span class="ln">' + l.split(' ').map(w =>
+  `<span class="w${w === heroContent.highlight ? ' hl' : ''}">${[...w].map(c => `<span class="c">${esc(c)}</span>`).join('')}</span>`).join(' ') + '</span>').join('');
+$('#phSub').innerHTML = heroContent.sub.split(' ').map(w => `<span class="sw">${esc(w)}</span>`).join(' ');
+$('#phHintText').textContent = heroContent.hint;
+$('#phTitle').setAttribute('aria-label', heroContent.title);
+
+// layout: text on top, art fills the rest, centred on the character
+const ART_CX = 1430 / 2880, RATIO = 2880 / 1320;
+function layout(){
+  const side = innerWidth / innerHeight > 1.45 && innerHeight < 560;   // phones held sideways
+  hero.classList.toggle('side', side);
+  const vw = hero.clientWidth, vh = hero.clientHeight;
+  copy.style.paddingTop = '0px';
+  if (side){
+    const W = Math.min(vh * .96 * RATIO, vw * .5 / .54);
+    stage.style.width = W + 'px';
+    stage.style.left = (vw * .73 - W * ART_CX) + 'px';
+    stage.classList.add('fade');
+    copy.style.paddingTop = Math.max(56, (vh - copy.offsetHeight) / 2) + 'px';
+    return;
+  }
+  const top = Math.max(64, vh * .09);
+  const textH = copy.offsetHeight;
+  const avail = vh - top - textH - Math.max(12, vh * .02);
+  const portrait = vw < vh;
+  let W = Math.min(avail * RATIO, vw * (portrait ? 2.15 : 1.6));
+  W = Math.max(W, Math.min(vw * 1.15, 520));
+  const H = W / RATIO;
+  const free = Math.max(0, vh - top - textH - H);
+  copy.style.paddingTop = (top + free * .45) + 'px';
+  stage.style.width = W + 'px';
+  stage.style.left = (vw / 2 - W * ART_CX) + 'px';
+  stage.classList.toggle('fade', W < vw * 1.02);
+}
+layout();
+addEventListener('resize', layout);
+if (document.fonts) document.fonts.ready.then(layout);
+
+const g = window.gsap;
+if (!g){ hero.classList.add('ready'); }
+const REST = {yPercent:-7, rotation:3.2};   // finger hovering above the key
+let idle, busy = false;
+
+function intro(){
+  hero.classList.add('ready');
+  g.set(key, {filter:'brightness(1)'});
+  if (reduce){ g.set(arm, REST); $('#phTitle').style.setProperty('--ul', 1); return startIdle(); }
+  const tl = g.timeline({defaults:{ease:'power4.out'}});
+  tl.from('.ph-h .c', {yPercent:110, rotationX:-85, opacity:0, duration:.9, stagger:.028})
+    .to('#phTitle', {'--ul':1, duration:.7, ease:'power3.inOut'}, '-=.35')
+    .from('.ph-sub .sw', {y:14, opacity:0, filter:'blur(6px)', duration:.6, stagger:.025}, .35)
+    .from('.ph-kb', {yPercent:40, opacity:0, duration:1.1}, .1)
+    .from('.ph-char', {yPercent:18, opacity:0, duration:1.1}, .25)
+    .fromTo(arm, {yPercent:30, rotation:10, opacity:0}, {...REST, opacity:1, duration:1.1}, .35)
+    .from(key, {yPercent:60, scale:.85, opacity:0, duration:.9, ease:'back.out(2.2)'}, .55)
+    .from('#phGlow', {opacity:0, duration:.6}, .9)
+    .from('#phHint', {y:12, opacity:0, duration:.6}, 1.0)
+    .add(startIdle);
+}
+function startIdle(){
+  if (reduce) return;
+  idle = g.timeline({repeat:-1, yoyo:true});
+  idle.to(arm, {yPercent:-10.5, rotation:4.2, duration:1.3, ease:'sine.inOut'}, 0)
+      .to(body, {scaleY:1.006, duration:1.3, ease:'sine.inOut'}, 0)
+      .to('#phGlow', {opacity:.95, scale:1.08, duration:1.3, ease:'sine.inOut'}, 0);
+}
+// anticipation on hover
+key.addEventListener('pointerenter', () => { if (busy || reduce) return; idle && idle.pause(); g.to(arm, {yPercent:-14, rotation:5.5, duration:.35, ease:'power2.out'}); g.to(key, {scale:1.03, duration:.3}); });
+key.addEventListener('pointerleave', () => { if (busy || reduce) return; g.to(key, {scale:1, duration:.3}); g.to(arm, {...REST, duration:.4, onComplete:() => idle && idle.resume()}); });
+
+function press(){
+  if (busy) return; busy = true;
+  const target = $(heroContent.target);
+  if (!g || reduce){ target.scrollIntoView(); busy = false; return; }
+  idle && idle.pause();
+  const r = key.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const wipe = $('#phWipe');
+  const tl = g.timeline({onComplete:() => { busy = false; }});
+  tl.to(arm, {yPercent:-16, rotation:6, duration:.16, ease:'power2.out'})                 // wind up
+    .to(arm, {yPercent:2.2, rotation:-.4, duration:.12, ease:'power4.in'})                // strike
+    .to(key, {yPercent:5.6, scale:1, filter:'brightness(.85)', duration:.12, ease:'power4.in'}, '<')
+    .to('#phGlow', {opacity:1, scale:1.4, duration:.12}, '<')
+    .add('hit')
+    .fromTo('#phRing', {scale:.2, opacity:1}, {scale:4, opacity:0, duration:.7, ease:'power2.out'}, 'hit')
+    .to(stage, {y:4, duration:.05, yoyo:true, repeat:3, ease:'none'}, 'hit')
+    .to('.ph-h .c', {keyframes:[{yPercent:-22, duration:.16, ease:'power2.out'},{yPercent:0, duration:.32, ease:'bounce.out'}], stagger:{each:.018, from:'center'}}, 'hit')
+    .to(key, {yPercent:0, filter:'brightness(1)', duration:.25, ease:'back.out(3)'}, 'hit+=.12')
+    .to(arm, {...REST, duration:.4, ease:'power3.out'}, 'hit+=.12')
+    .set(wipe, {clipPath:`circle(0px at ${cx}px ${cy}px)`}, 'hit+=.15')
+    .to(wipe, {clipPath:`circle(${Math.hypot(innerWidth, innerHeight) * 1.05}px at ${cx}px ${cy}px)`, duration:.7, ease:'power3.inOut'}, 'hit+=.15')
+    .to('#phWipe span', {opacity:1, y:0, duration:.3}, '-=.2')
+    .add(() => { const t = target.getBoundingClientRect().top + scrollY; scrollTo({top:t, behavior:'instant'}); })
+    .to('#phWipe span', {opacity:0, duration:.2}, '+=.15')
+    .to(wipe, {clipPath:`circle(0px at 50% 50%)`, duration:.6, ease:'power3.inOut'})
+    .add(() => { g.set(stage, {y:0}); idle && idle.restart(); });
+}
+key.addEventListener('click', press);
+$('#phHint').addEventListener('click', press);
+addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.closest && e.target.closest('button,a,input,textarea,select,[contenteditable]')) return;
+  const r = hero.getBoundingClientRect();
+  if (r.bottom < innerHeight * .5) return;   // only while the hero is on screen
+  e.preventDefault(); press();
+});
+
+if (g){
+  const imgs = [...hero.querySelectorAll('img')];
+  Promise.all(imgs.map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })))
+    .then(() => (document.fonts ? document.fonts.ready : 0)).then(() => { layout(); intro(); });
+}
+}
+</script>
 <script>
 {
 const $ = s => document.querySelector(s);
