@@ -179,24 +179,23 @@ a{color:inherit;text-decoration:none}
 .ph-logo{font-weight:800;font-size:clamp(22px,2vw,30px);letter-spacing:-.04em;line-height:1;display:inline-flex;align-items:center;gap:.08em}
 .ph-logo i{width:.24em;height:.24em;border-radius:50%;background:var(--red);display:inline-block;align-self:flex-end;margin-bottom:.1em}
 .ph-copy{position:absolute;left:0;right:0;top:0;text-align:center;padding:0 20px;z-index:4}
-.ph-h{margin:0 auto;font-weight:800;font-size:clamp(38px,5.6vw,92px);line-height:1.02;letter-spacing:-.045em}
+.ph-h{margin:0 auto;font-weight:800;font-size:clamp(38px,min(5.6vw,9.2vh),92px);line-height:1.02;letter-spacing:-.045em}
 .ph-h .ln{display:block}
 .ph-h .w{display:inline-block;white-space:nowrap}
 .ph-h .c{display:inline-block;transform-origin:50% 100%;will-change:transform}
 .ph-h .hl{position:relative;color:var(--red)}
 .ph-h .hl::after{content:"";position:absolute;left:.02em;right:.06em;bottom:.02em;height:.09em;border-radius:1em;background:var(--red);transform:scaleX(var(--ul,0));transform-origin:0 50%}
-.ph-sub{margin:clamp(12px,1.4vw,20px) auto 0;font-weight:500;font-size:clamp(15px,1.25vw,20px);line-height:1.5;color:#5d5766;max-width:40ch}
+.ph-sub{margin:clamp(12px,1.4vw,20px) auto 0;font-weight:500;font-size:clamp(15px,min(1.25vw,2.3vh),20px);line-height:1.5;color:#5d5766;max-width:46ch}
 .ph-sub .sw{display:inline-block}
 .ph-hint{margin-top:clamp(14px,1.6vw,22px);display:inline-flex;align-items:center;gap:10px;font:600 14px/1 "Plus Jakarta Sans",sans-serif;color:var(--ink2);background:#fff;border:1px solid #ece4ea;border-radius:999px;padding:8px 14px 8px 8px;box-shadow:0 6px 20px -10px #c0232466;cursor:pointer}
 .ph-hint kbd{font:800 11px/1 "Plus Jakarta Sans",sans-serif;letter-spacing:.06em;color:#fff;background:var(--red);border-radius:7px;padding:7px 9px;box-shadow:0 3px 0 #7d1013}
 .ph-stage{position:absolute;bottom:0;left:0;width:1000px;aspect-ratio:2880/1320;z-index:2}
-.ph-stage.fade .ph-kb{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
 .ph-stage > *, .ph-body > *{position:absolute;display:block;max-width:none}
 .ph-stage img{height:auto}
 .ph-body{inset:0;transform-origin:50% 80%}
 .ph-char{left:22.049%;top:4.015%;width:54.097%}
 .ph-arm{pointer-events:none;left:46.944%;top:29.773%;width:29.271%;height:auto;aspect-ratio:843/740}
-.ph-kb{left:.035%;top:51.59%;width:99.93%}
+.ph-kb{left:-52.083%;top:-34.545%;width:204.167%}
 .ph-enter .kg{position:absolute;inset:0;width:100%;filter:drop-shadow(0 0 6px #ff2d2d) drop-shadow(0 0 18px #ff2d2d) drop-shadow(0 0 40px #ff3b3b);opacity:.35;animation:kglow 2.2s ease-in-out infinite;pointer-events:none}
 .ph-enter .kt{position:relative}
 .ph-enter:hover .kg,.ph-enter:focus-visible .kg{animation-duration:1s}
@@ -210,11 +209,18 @@ a{color:inherit;text-decoration:none}
 .ph.ready .ph-stage,.ph.ready .ph-copy{visibility:visible}
 .ph:not(.ready) .ph-stage,.ph:not(.ready) .ph-copy{visibility:hidden}
 @media (max-width:600px){.ph-hint{font-size:13px}.ph-h{font-size:clamp(40px,12.4vw,60px)}.ph-sub{font-size:16px}}
+@media (min-aspect-ratio:8/5) and (min-width:900px){
+  .ph-h{font-size:clamp(38px,min(4.6vw,9vh),96px)}
+  .ph-h .ln{display:inline}.ph-h .ln + .ln{margin-left:.28em}
+  .ph-sub{max-width:72ch}
+}
 .ph.side{height:100svh;min-height:320px}
 .ph.side .ph-copy{right:auto;width:48%;text-align:left;padding-left:clamp(16px,4vw,48px)}
 .ph.side .ph-sub{margin-left:0}
-.ph.side .ph-h{font-size:clamp(30px,5.2vw,64px)}
-.ph.side .ph-stage.fade .ph-kb{-webkit-mask-image:linear-gradient(90deg,transparent 18%,#000 42%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent 18%,#000 42%,#000 88%,transparent)}
+.ph.side .ph-h{font-size:clamp(30px,min(5.4vw,11.5vh),108px)}
+.ph.side .ph-sub{font-size:clamp(14px,min(1.25vw,2.6vh),21px)}
+.ph.side .ph-copy{max-width:50%}
+.ph.side .ph-kb{-webkit-mask-image:linear-gradient(90deg,transparent 30%,#000 45%);mask-image:linear-gradient(90deg,transparent 30%,#000 45%)}
 .about-sec .stage-ai.static{position:relative;height:min(100svh,900px);opacity:1;visibility:visible}
 </style>
 </head>
@@ -232,7 +238,7 @@ a{color:inherit;text-decoration:none}
     <div class="ph-body" id="phBody">
       <img class="ph-char" src="assets/hero/character.webp" alt="Illustrated Suvit sitting behind a giant keyboard" width="1558" height="1020" fetchpriority="high">
     </div>
-    <img class="ph-kb" src="assets/hero/keyboard.webp" alt="" width="2878" height="639">
+    <img class="ph-kb" src="assets/hero/keyboard.webp" alt="" width="4410" height="1332">
         <button class="ph-enter" id="phEnter" type="button" aria-label="Press Enter to go to the About section"><img class="kg" src="assets/hero/enter.webp" alt="" width="1059" height="252"><img class="kt" src="assets/hero/enter.webp" alt="" width="1059" height="252"></button>
     <canvas class="ph-arm" id="phArm" width="843" height="740" aria-hidden="true"></canvas>
     <span class="ph-ring" id="phRing"></span>
@@ -273,15 +279,16 @@ $('#phTitle').setAttribute('aria-label', heroContent.title);
 // layout: text on top, art fills the rest, centred on the character
 const ART_CX = 1430 / 2880, RATIO = 2880 / 1320;
 function layout(){
-  const side = innerWidth / innerHeight > 1.45 && innerHeight < 560;   // phones held sideways
+  const ar = innerWidth / innerHeight;
+  const side = ar > 1.45 && innerHeight < 560;   // phones held sideways
   hero.classList.toggle('side', side);
   const vw = hero.clientWidth, vh = hero.clientHeight;
   copy.style.paddingTop = '0px';
   if (side){
-    const W = Math.min(vh * .96 * RATIO, vw * .5 / .54);
-    stage.style.width = W + 'px';
-    stage.style.left = (vw * .73 - W * ART_CX) + 'px';
-    stage.classList.add('fade');
+    const W = Math.min(vh * .97 * RATIO, vw * .5 / .54);
+    const cx = vw * .71;
+    stage.style.width = Math.max(W, (vw - cx) / (1 - ART_CX) * 1.04) + 'px';   // keyboard always runs off the right edge
+    stage.style.left = (cx - stage.offsetWidth * ART_CX) + 'px';
     copy.style.paddingTop = Math.max(56, (vh - copy.offsetHeight) / 2) + 'px';
     return;
   }
@@ -296,7 +303,6 @@ function layout(){
   copy.style.paddingTop = (top + free * .45) + 'px';
   stage.style.width = W + 'px';
   stage.style.left = (vw / 2 - W * ART_CX) + 'px';
-  stage.classList.toggle('fade', W < vw * 1.02);
 }
 layout();
 addEventListener('resize', layout);
