@@ -251,11 +251,12 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
   .pj-art{--W:150vw;margin-left:calc(50vw - 150vw * .5117)}
   .pj-thumb{left:5.4cqw;top:4.6cqw;width:12.8cqw;height:17.8cqw}
   .pj-text{left:20.6cqw;right:3.6cqw}
-  .pj-dots{left:11.8cqw;bottom:calc(2.4cqw + 9px)}
+  .pj-dots{left:11.8cqw;bottom:2.6cqw}
   .pj-go{margin-top:1.1cqw}
-  .pj-arrow{top:auto;bottom:2.4cqw;margin-top:0;width:22px;height:22px}
-  .pj-arrow.prev{left:3.4cqw}
-  .pj-arrow.next{left:calc(20.2cqw - 22px);right:auto}
+  .pj-arrow{display:none}
+  .pj-text h3{font-size:calc(max(13px,2.05cqw) * var(--k,1))}
+  .pj-text p{font-size:calc(max(9.5px,1.08cqw) * var(--k,1))}
+  .pj-go{font-size:calc(max(9.5px,1.02cqw) * var(--k,1));min-height:calc(21px * var(--k,1))}
 }
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -581,9 +582,22 @@ function setMenu(open){
 $('#navBurger').addEventListener('click', () => setMenu(!nav.classList.contains('open')));
 addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) setMenu(false); });
 addEventListener('resize', () => { if (innerWidth > 760 && nav.classList.contains('open')) setMenu(false); });
-// highlight the section on screen (more sections join this list as they are built)
-const spy = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ current = e.target.id; setActive(current); } }), {rootMargin:'-45% 0px -50% 0px'});
-['about','showcase','connect'].forEach(id => { const el = document.getElementById(id); if (el) spy.observe(el); });
+// highlight the section on screen: the last section whose top has passed the middle of the screen
+// (at the very bottom of the page, the last section counts, even if it is short)
+const spyIds = ['about','showcase','connect'];
+let spyRaf = 0;
+function spyCheck(){
+  spyRaf = 0;
+  const els = spyIds.map(id => document.getElementById(id)).filter(el => el && el.offsetParent !== null);
+  if (!els.length) return;
+  let on = els[0].id;
+  els.forEach(el => { if (el.getBoundingClientRect().top <= innerHeight * .5) on = el.id; });
+  if (scrollY + innerHeight >= document.documentElement.scrollHeight - 4) on = els[els.length - 1].id;
+  if (on !== current){ current = on; setActive(current); }
+}
+addEventListener('scroll', () => { if (!spyRaf) spyRaf = requestAnimationFrame(spyCheck); }, {passive:true});
+addEventListener('resize', spyCheck);
+addEventListener('site:entered', () => setTimeout(spyCheck, 50));
 
 // ---- cursor sits on the bottom-right handle of the box ----
 function cursorAtCorner(dx = 0, dy = 0){
