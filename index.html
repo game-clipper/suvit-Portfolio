@@ -77,11 +77,26 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
 .nav-burger span{display:block;width:16px;height:2px;border-radius:2px;background:#17131c;transition:transform .3s,opacity .3s}
 .nav.open .nav-burger span:first-child{transform:translateY(3.5px) rotate(45deg)}
 .nav.open .nav-burger span:last-child{transform:translateY(-3.5px) rotate(-45deg)}
+.nav-foot{display:none}
 @media (max-width:760px){
-  .nav-burger{display:flex}
-  .nav-links{position:absolute;top:calc(100% + 6px);right:16px;flex-direction:column;gap:2px;padding:8px;background:#fff;border-radius:20px;box-shadow:0 18px 50px -18px rgba(23,19,28,.35);opacity:0;visibility:hidden;transform:translateY(-8px) scale(.98);transform-origin:top right;transition:.25s}
-  .nav.open .nav-links{opacity:1;visibility:visible;transform:none}
-  .nav-links a{padding:12px 20px;font-size:16px}
+  .nav-burger{display:flex;position:relative;z-index:2}
+  .nav-logo{position:relative;z-index:2}
+  .nav.open{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
+  /* full-screen menu */
+  .nav-links{position:fixed;inset:0;z-index:1;flex-direction:column;justify-content:center;align-items:flex-start;gap:clamp(4px,1.6vh,14px);padding:90px 22px 60px;background:#fff;
+    clip-path:circle(0 at calc(100% - 38px) 38px);visibility:hidden;transition:clip-path .6s cubic-bezier(.7,0,.2,1),visibility 0s .6s}
+  .nav.open .nav-links{clip-path:circle(150vmax at calc(100% - 38px) 38px);visibility:visible;transition:clip-path .7s cubic-bezier(.7,0,.2,1)}
+  .nav-links li{overflow:hidden;padding:4px}
+  .nav-links a{padding:.08em .42em .12em;font-weight:800;font-size:clamp(38px,11.5vw,58px);line-height:1.1;letter-spacing:-.045em;color:#17131c;
+    transform:translateY(110%);transition:transform .35s cubic-bezier(.4,0,.2,1)}
+  .nav-links a.active{color:#c02324}
+  .nav.open .nav-links a{transform:none;transition:transform .7s cubic-bezier(.2,.8,.2,1) calc(.22s + var(--i) * .07s)}
+  .nav-pill{border-width:2px;transition:opacity .2s;opacity:0}
+  .nav.open .nav-pill{opacity:1;transition:opacity .4s .65s}
+  .nav-foot{display:block;position:absolute;left:30px;right:30px;bottom:34px;font-weight:500;font-size:14px;color:#625d6b;opacity:0;transition:opacity .3s}
+  .nav.open .nav-foot{opacity:1;transition:opacity .5s .6s}
+  html.menu-open,html.menu-open body{overflow:hidden}
+}
 }
 
 /* ================= ABOUT ================= */
@@ -193,11 +208,12 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
   <a class="nav-logo" href="#about" data-go="top">SD<i></i></a>
   <button class="nav-burger" id="navBurger" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
   <ul class="nav-links" id="navLinks">
-    <li><a href="#about" data-go="top">Home</a></li>
-    <li><a href="#about" data-sec="about">About Me</a></li>
-    <li><a href="#showcase" data-sec="showcase">Showcase</a></li>
-    <li><a href="#connect" data-sec="connect">Let's Connect</a></li>
+    <li><a href="#about" style="--i:0" data-go="top">Home</a></li>
+    <li><a href="#about" style="--i:1" data-sec="about">About Me</a></li>
+    <li><a href="#showcase" style="--i:2" data-sec="showcase">Showcase</a></li>
+    <li><a href="#connect" style="--i:3" data-sec="connect">Let's Connect</a></li>
     <span class="nav-pill" id="navPill" aria-hidden="true"></span>
+    <li class="nav-foot" aria-hidden="true">Suvit Dashora · Graphic &amp; Packaging Designer</li>
   </ul>
 </nav>
 
@@ -442,12 +458,21 @@ function setActive(sec){
 let current = 'about';
 addEventListener('resize', () => setActive(current));
 links.concat($$('.nav-logo')).forEach(a => a.addEventListener('click', e => {
-  e.preventDefault(); nav.classList.remove('open'); $('#navBurger').setAttribute('aria-expanded', 'false');
+  e.preventDefault(); setMenu(false);
   if (a.dataset.go === 'top') return scrollTo({top:0, behavior:'smooth'});
   const t = document.getElementById(a.dataset.sec);
   if (t) scrollTo({top: a.dataset.sec === 'about' ? 0 : t.getBoundingClientRect().top + scrollY - 70, behavior:'smooth'});
 }));
-$('#navBurger').addEventListener('click', () => { const o = nav.classList.toggle('open'); $('#navBurger').setAttribute('aria-expanded', o); requestAnimationFrame(() => setActive(current)); });
+function setMenu(open){
+  nav.classList.toggle('open', open);
+  document.documentElement.classList.toggle('menu-open', open);
+  $('#navBurger').setAttribute('aria-expanded', open);
+  $('#navBurger').setAttribute('aria-label', open ? 'Close menu' : 'Menu');
+  requestAnimationFrame(() => setActive(current));
+}
+$('#navBurger').addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) setMenu(false); });
+addEventListener('resize', () => { if (innerWidth > 760 && nav.classList.contains('open')) setMenu(false); });
 // highlight the section on screen (more sections join this list as they are built)
 const spy = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ current = e.target.id; setActive(current); } }), {rootMargin:'-45% 0px -50% 0px'});
 ['about','showcase','connect'].forEach(id => { const el = document.getElementById(id); if (el) spy.observe(el); });
