@@ -194,15 +194,25 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
 .pj-screen.drag{cursor:grabbing}
 .pj-track{display:flex;height:100%;will-change:transform}
 .pj-slide{position:relative;flex:0 0 100%;height:100%}
-.pj-thumb{position:absolute;left:7cqw;top:2.6cqw;width:17.4cqw;height:24.2cqw;border-radius:1.3cqw;overflow:hidden;background:#f1eff3;box-shadow:0 .6cqw 1.6cqw -.6cqw rgba(23,19,28,.35)}
+.pj-thumb{position:absolute;left:7cqw;top:3.5cqw;width:16.6cqw;height:23cqw;border-radius:1.3cqw;overflow:hidden;background:#f1eff3;box-shadow:0 .6cqw 1.6cqw -.6cqw rgba(23,19,28,.35)}
+.pj-thumb,.pj-text{will-change:transform}
+/* iPad details: status bar, home bar, glass, wake-up */
+.pj-status{position:absolute;left:0;right:0;top:0;z-index:5;height:2.5cqw;display:flex;align-items:center;justify-content:space-between;padding:0 2.3cqw;font:600 max(7px,.82cqw)/1 "Plus Jakarta Sans",sans-serif;color:#17131c;pointer-events:none;font-variant-numeric:tabular-nums}
+.pj-status .l{display:flex;gap:.55em}.pj-status .l span+span{font-weight:500;color:#4a4552}
+.pj-status .r{display:flex;align-items:center;gap:.5cqw}
+.pj-status svg{height:max(7px,.85cqw);width:auto}
+.pj-homebar{position:absolute;left:50%;bottom:.65cqw;z-index:5;width:9.5cqw;height:max(3px,.38cqw);margin-left:-4.75cqw;border-radius:9px;background:#17131c;opacity:.85;pointer-events:none}
+.pj-glass{position:absolute;inset:0;z-index:6;pointer-events:none;background:linear-gradient(118deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.22) 42%,rgba(255,255,255,0) 52%,rgba(255,255,255,0) 64%,rgba(255,255,255,.1) 70%,rgba(255,255,255,0) 76%);mix-blend-mode:screen}
+.pj-screen::before{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;box-shadow:inset 0 0 1.2cqw rgba(0,0,0,.08)}
+.pj-wake{position:absolute;inset:0;z-index:7;background:#0c0b0f;pointer-events:none}
 .pj-thumb img{width:100%;height:100%;object-fit:cover;pointer-events:none}
 .pj-ph{width:100%;height:100%;display:grid;place-items:center;font-weight:800;font-size:5.2cqw;letter-spacing:-.05em;color:#fff}
 .pj-ph.c0{background:linear-gradient(150deg,#c02324,#7a0f12)}
 .pj-ph.c1{background:linear-gradient(150deg,#2b2635,#0f0c14)}
 .pj-ph.c2{background:linear-gradient(150deg,#e9a23b,#c4581b)}
-.pj-text{position:absolute;left:27.2cqw;right:4.4cqw;top:3.4cqw}
+.pj-text{position:absolute;left:26.6cqw;right:4.4cqw;top:4.3cqw}
 /* invisible shape on the right: text above the thumb uses the full width, text lower down wraps clear of the right thumb */
-.pj-text::before{content:"";float:right;width:0;height:12.3cqw}
+.pj-text::before{content:"";float:right;width:0;height:11.4cqw}
 .pj-text .tz{float:right;clear:right;width:1.9cqw;height:8.2cqw}
 .pj-text h3{margin:0;font-weight:800;font-size:max(15px,2.05cqw);line-height:1.08;letter-spacing:-.04em}
 .pj-text p{margin:.9cqw 0 0;font-weight:400;font-size:max(11px,1.08cqw);line-height:1.55;color:#625d6b}
@@ -214,7 +224,7 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
 .pj-arrow svg{width:46%;height:46%}
 .pj-arrow.prev{left:1cqw}.pj-arrow.next{right:1cqw}
 .pj-arrow[disabled]{opacity:0;pointer-events:none}
-.pj-dots{position:absolute;left:50%;bottom:1.4cqw;z-index:4;display:flex;gap:.6cqw;transform:translateX(-50%)}
+.pj-dots{position:absolute;left:50%;bottom:2.2cqw;z-index:4;display:flex;gap:.6cqw;transform:translateX(-50%)}
 .pj-dots i{width:.55cqw;height:.55cqw;min-width:5px;min-height:5px;border-radius:9px;background:#d6d3db;transition:width .35s,background .35s}
 .pj-dots i.on{width:1.7cqw;min-width:14px;background:#c02324}
 /* zoom into a project ("coming soon" until the project pages are built) */
@@ -310,6 +320,17 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
       <img src="assets/showcase/ipad.webp" alt="" width="2000" height="1008" loading="lazy">
       <div class="pj-screen" id="pjScreen" aria-roledescription="carousel" aria-label="Projects">
         <div class="pj-track" id="pjTrack"></div>
+        <div class="pj-status" aria-hidden="true">
+          <div class="l"><span id="pjTime">9:41</span><span id="pjDate">Sat 5 Dec</span></div>
+          <div class="r">
+            <svg viewBox="0 0 18 13"><path d="M9 12.2 11.4 9.4a3.4 3.4 0 0 0-4.8 0Z M4.2 7 5.9 8.8a4.4 4.4 0 0 1 6.2 0L13.8 7a6.9 6.9 0 0 0-9.6 0Z M1 3.8 2.7 5.6a8.9 8.9 0 0 1 12.6 0L17 3.8a11.4 11.4 0 0 0-16 0Z" fill="currentColor"/></svg>
+            <span id="pjBatt">100%</span>
+            <svg viewBox="0 0 27 13"><rect x=".6" y=".6" width="22.8" height="11.8" rx="3.4" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2"/><rect x="2.4" y="2.4" width="19.2" height="8.2" rx="2" fill="currentColor"/><path d="M25 4.4v4.2a2.2 2.2 0 0 0 0-4.2Z" fill="currentColor" fill-opacity=".45"/></svg>
+          </div>
+        </div>
+        <div class="pj-homebar" aria-hidden="true"></div>
+        <div class="pj-glass" aria-hidden="true"></div>
+        <div class="pj-wake" id="pjWake" aria-hidden="true"></div>
         <button class="pj-arrow prev" id="pjPrev" type="button" aria-label="Previous project"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button class="pj-arrow next" id="pjNext" type="button" aria-label="Next project"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <div class="pj-dots" id="pjDots" aria-hidden="true"></div>
@@ -634,7 +655,7 @@ if (!document.getElementById('hero')) intro();
 const showcaseContent = {        // each value becomes an editable CMS field
   button: "Click Here",
   projects: [
-    {title: "Tanishq Box Packaging", description: "Luxury chocolate gifting packaging in a jewellery-inspired box, featuring elegant navy tones and intricate geometric detailing.", thumb: "assets/showcase/tanishq.webp"},
+    {title: "Tanishq Box Packaging", description: "Jewellery-inspired chocolate gift box in elegant navy with intricate geometric detailing.", thumb: "assets/showcase/tanishq.webp"},
     {title: "Creme Cocoa Packaging", description: "Elegant chocolate packaging with intricate mandala patterns and rich colours.", thumb: "assets/showcase/cremecocoa.webp"},
     {title: "Puffkins Makhana Packaging", description: "Vibrant, flavour-coded makhana packaging with bold type and Indian-inspired patterns.", thumb: "assets/showcase/puffkins.webp"}
   ]
@@ -654,11 +675,27 @@ track.innerHTML = P.map((p, i) => `<article class="pj-slide" aria-label="${i + 1
 $('#pjDots').innerHTML = P.map(() => '<i></i>').join('');
 const slides = [...track.children], dots = [...$('#pjDots').children];
 
+// status bar shows the visitor's real time and date, like a real iPad
+function clock(){
+  const d = new Date();
+  $('#pjTime').textContent = d.toLocaleTimeString('en-GB', {hour:'numeric', minute:'2-digit', hour12:true}).replace(/\s?[ap]m$/i, '');
+  $('#pjDate').textContent = d.toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short'}).replace(',', '');
+}
+clock(); setInterval(clock, 20000);
+
+// depth while swiping: the thumbnail travels a little faster than the text
+const texts = slides.map(s => s.querySelector('.pj-text')), thumbs = slides.map(s => s.querySelector('.pj-thumb'));
+function parallax(){
+  if (!g || reduce) return;
+  const pos = -g.getProperty(track, 'xPercent') / 100, w = screen.clientWidth;
+  slides.forEach((s, k) => { const d = k - pos; g.set(thumbs[k], {x:d * w * .055}); });
+}
+
 let idx = 0;
 function show(i, dir){
   idx = Math.max(0, Math.min(N - 1, i));
   const x = -idx * 100;
-  if (g && !reduce) g.to(track, {xPercent:x, duration:.6, ease:'power3.out'}); else track.style.transform = `translateX(${x}%)`;
+  if (g && !reduce) g.to(track, {xPercent:x, duration:.6, ease:'power3.out', onUpdate:parallax}); else track.style.transform = `translateX(${x}%)`;
   slides.forEach((s, k) => { s.setAttribute('aria-hidden', k !== idx); s.querySelector('.pj-go').tabIndex = k === idx ? 0 : -1; });
   dots.forEach((d, k) => d.classList.toggle('on', k === idx));
   $('#pjPrev').disabled = idx === 0;
@@ -684,7 +721,7 @@ addEventListener('pointermove', e => {
   if (!moved) return;
   const atEdge = (idx === 0 && dx > 0) || (idx === N - 1 && dx < 0);
   const off = (atEdge ? dx * .3 : dx) / w * 100;
-  if (g) g.set(track, {xPercent:-idx * 100 + off}); else track.style.transform = `translateX(${-idx * 100 + off}%)`;
+  if (g){ g.set(track, {xPercent:-idx * 100 + off}); parallax(); } else track.style.transform = `translateX(${-idx * 100 + off}%)`;
 });
 const end = () => {
   if (!dragging) return; dragging = false; screen.classList.remove('drag');
@@ -736,15 +773,19 @@ $('#pjBack').addEventListener('click', closeProject);
 addEventListener('keydown', e => { if (e.key === 'Escape') closeProject(); });
 
 // entrance when it first scrolls into view, with a small nudge that hints the screen can be swiped
+if (!g || reduce) $('#pjWake').style.display = 'none';
 if (g && !reduce){
   g.set(device, {yPercent:14, opacity:0});
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return; io.disconnect();
     g.timeline()
       .to(device, {yPercent:0, opacity:1, duration:1.1, ease:'power3.out'})
-      .from(['.pj-slide:first-child .pj-thumb', '.pj-slide:first-child .pj-text > *'], {y:18, opacity:0, duration:.6, stagger:.08, ease:'power3.out'}, '-=.5')
-      .to(track, {xPercent:-7, duration:.45, ease:'power2.inOut'}, '+=.3')
-      .to(track, {xPercent:0, duration:.6, ease:'elastic.out(1,.6)'});
+      .to('#pjWake', {opacity:0, duration:.7, ease:'power2.inOut'}, '-=.35')              // screen wakes up
+      .from('.pj-status', {opacity:0, duration:.4}, '<+.2')
+      .from(['.pj-slide:first-child .pj-thumb', '.pj-slide:first-child .pj-text > :not(.tz)'], {y:18, opacity:0, duration:.6, stagger:.08, ease:'power3.out'}, '<+.1')
+      .add(() => g.set('#pjWake', {display:'none'}))
+      .to(track, {xPercent:-7, duration:.45, ease:'power2.inOut', onUpdate:parallax}, '+=.3')
+      .to(track, {xPercent:0, duration:.6, ease:'elastic.out(1,.6)', onUpdate:parallax});
   }), {threshold:.35});
   io.observe(sec);
 }
