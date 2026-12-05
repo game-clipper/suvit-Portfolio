@@ -97,7 +97,6 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
   .nav.open .nav-foot{opacity:1;transition:opacity .5s .6s}
   html.menu-open,html.menu-open body{overflow:hidden}
 }
-}
 
 /* ================= ABOUT ================= */
 .ab{--red:#c02324;--ink:#17131c;--mute:#625d6b;position:relative;background:#fff;color:var(--ink);font-family:"Plus Jakarta Sans",sans-serif;min-height:max(100svh,720px);display:flex;flex-direction:column;justify-content:center;padding-top:clamp(96px,12vh,128px);overflow:hidden}
@@ -481,7 +480,7 @@ const spy = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersectin
 function cursorAtCorner(dx = 0, dy = 0){
   const h = box.querySelector('.hd.br').getBoundingClientRect(), r = head.getBoundingClientRect();
   const x = h.left - r.left + h.width / 2 - 4 + dx;
-  return {x: Math.min(x, r.width - 30), y: h.top - r.top + h.height / 2 - 3 + dy};   // stays on screen
+  return {x: Math.min(x, r.width - 34 - 6), y: h.top - r.top + h.height / 2 - 3 + dy};   // whole cursor stays on screen
 }
 addEventListener('resize', () => { if (ab.classList.contains('played') && g && !box.classList.contains('sizing') && !box.classList.contains('is-name')) g.set(cursor, cursorAtCorner(14, 14)); });
 
