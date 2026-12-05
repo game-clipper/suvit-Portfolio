@@ -93,7 +93,11 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
 .ab-box.is-desc{padding:clamp(16px,2vw,26px) clamp(18px,2.4vw,34px)}
 .ab-box.is-name .ab-desc,.ab-box.is-desc .nm{display:none}
 .ab-clip{display:flex;justify-content:center;align-items:flex-start}
-.ab-box.sizing .ab-clip{position:absolute;inset:0;overflow:hidden;padding:inherit}
+.ab-box.sizing{padding:0!important}
+.ab-box.sizing .ab-clip{position:absolute;inset:0;overflow:hidden}
+.ab-box.sizing.is-name .ab-clip{align-items:center;font-size:var(--fs)}
+.ab-box.sizing.is-desc .ab-clip{padding:clamp(16px,2vw,26px) clamp(18px,2.4vw,34px)}
+.nm{transform-origin:50% 50%;will-change:transform}
 .ab-box.sizing .ab-clip>*{flex:none}
 .nm{font-weight:800;line-height:1.04;letter-spacing:-.045em;white-space:nowrap}
 .ab-box .frame{position:absolute;inset:0;border:1.5px solid var(--red);pointer-events:none}
@@ -403,7 +407,7 @@ $('#abEdu').innerHTML = list(aboutContent.educationTitle, aboutContent.education
 const stageEl = $('#abStage');
 const sizeStage = () => {
   const w = stageEl.clientWidth, side = innerWidth > 1100;          // on desktop the lists sit beside the cards
-  const u = side ? Math.min(stageEl.clientHeight / 100, w / 300) : Math.min(w / 120, 6.2);
+  const u = side ? Math.min(stageEl.clientHeight / 100, w / 345) : Math.min(w / 120, 6.2);
   if (Math.abs((parseFloat(stageEl.style.getPropertyValue('--u')) || 0) - u) > .01) stageEl.style.setProperty('--u', u + 'px');
 };
 sizeStage(); new ResizeObserver(sizeStage).observe(stageEl);
@@ -456,35 +460,42 @@ function intro(){
   const follow = () => g.set(cursor, cursorAtCorner());
   const rest = () => cursorAtCorner(14, 14);
   const tl = g.timeline({defaults:{ease:'power3.out'}, delay:.35});
+  const nm = $('#abName');
+  let nW = 0, nH = 0;
   tl.from(box.querySelector('.frame'), {clipPath:'inset(50% 50% 50% 50%)', duration:.6, ease:'power3.inOut'})
     .from(box.querySelectorAll('.hd'), {scale:0, duration:.35, stagger:.06, ease:'back.out(3)'}, '-=.25')
     .from('#abName .c', {yPercent:100, opacity:0, duration:.6, stagger:.03}, '-=.2')
-    // cursor grabs the corner and shrinks the box until the name is gone
-    .fromTo(cursor, {...cursorAtCorner(220, 140), opacity:0}, {x:() => cursorAtCorner().x, y:() => cursorAtCorner().y, opacity:1, duration:.7, ease:'power2.inOut'}, '+=.5')
-    .to(cursor, {scale:.82, duration:.12}, '+=.05')
-    .to(box, {'--fs':'1px', duration:1, ease:'power3.in', onUpdate:follow})
-    .to('#abName', {opacity:0, duration:.25}, '-=.3')
-    // swap to the description and drag the box open again
-    .add(() => {
-      box.classList.replace('is-name', 'is-desc');
+    // the character arrives together with the name
+    .from('#abChar', {yPercent:10, opacity:0, duration:1.1}, '<')
+    // cursor grabs the corner...
+    .fromTo(cursor, {...cursorAtCorner(220, 140), opacity:0}, {x:() => cursorAtCorner().x, y:() => cursorAtCorner().y, opacity:1, duration:.7, ease:'power2.inOut'}, '+=.3')
+    .to(cursor, {scale:.82, duration:.12})
+    .add(() => {                     // freeze the box at its size so it can be resized smoothly
+      nW = box.offsetWidth; nH = box.offsetHeight;
       box.classList.add('sizing');
-      g.set(box, {clearProps:'--fs', width:14, height:14});
-      g.set('#abDesc .dw', {opacity:0, y:10});
-      follow();
-    }, '+=.1')
-    .to(box, {width:openW, height:openH, duration:1.1, ease:'power3.inOut', onUpdate:follow}, '+=.15')
-    .to('#abDesc .dw', {opacity:1, y:0, duration:.45, stagger:.008}, '-=.55')
+      g.set(box, {width:nW, height:nH});
+    })
+    // ...shrinks it until the name is gone...
+    .to(box, {width:14, height:14, duration:.8, ease:'power2.in', onUpdate(){
+      g.set(nm, {scale:Math.max(.02, box.offsetWidth / nW)}); follow(); }})
+    .to(nm, {opacity:0, duration:.2, ease:'none'}, '-=.2')
+    .add(() => {                     // ...and, without letting go, drags it open with the description
+      box.classList.replace('is-name', 'is-desc');
+      g.set('#abDesc .dw', {opacity:0, y:8});
+    })
+    .to(box, {width:openW, height:openH, duration:.95, ease:'power2.out', onUpdate:follow})
+    .to('#abDesc .dw', {opacity:1, y:0, duration:.4, stagger:.006}, '-=.75')
     .add(() => { box.classList.remove('sizing'); g.set(box, {clearProps:'width,height'}); })
     .to(cursor, {scale:1, duration:.15})
     .to(cursor, {x:() => rest().x, y:() => rest().y, duration:.4, ease:'power2.out'})
     .to(cursor, {opacity:() => innerWidth < 560 ? 0 : 1, duration:.3}, '<')
-    // stage
-    .from('#abChar', {yPercent:8, opacity:0, duration:1}, '-=.9')
-    .from('.ab-pocket', {yPercent:30, opacity:0, duration:.8, stagger:.08}, '<')
-    .from(slots, {yPercent:110, rotation:i => (i < 2 ? 14 : -14), scale:.7, opacity:0, duration:.9, stagger:{each:.1, from:'center'}, ease:'back.out(1.6)'}, '-=.4')
-    .from('#abSkillsText', {x:-12, opacity:0, duration:.5}, '-=.3')
-    .to(sq, {strokeDashoffset:0, duration:.8, ease:'power2.inOut'}, '-=.2')
-    .from('.ab-col h3, .ab-col li', {y:16, opacity:0, duration:.55, stagger:.07}, '-=1.1')
+    // everything else arrives together with the description
+    .addLabel('rest', '-=1.0')
+    .from('.ab-pocket', {yPercent:30, opacity:0, duration:.8, stagger:.08}, 'rest')
+    .from(slots, {yPercent:110, rotation:i => (i < 2 ? 14 : -14), scale:.7, opacity:0, duration:.9, stagger:{each:.08, from:'center'}, ease:'back.out(1.6)'}, 'rest+=.1')
+    .from('.ab-col h3, .ab-col li', {y:16, opacity:0, duration:.55, stagger:.06}, 'rest+=.1')
+    .from('#abSkillsText', {x:-12, opacity:0, duration:.5}, 'rest+=.4')
+    .to(sq, {strokeDashoffset:0, duration:.8, ease:'power2.inOut'}, 'rest+=.6')
     .add(() => slots.forEach((s, i) => g.to(s, {y:'-=10', rotation:(i % 2 ? 1.6 : -1.6), duration:2.4 + i * .35, ease:'sine.inOut', yoyo:true, repeat:-1})));
 }
 addEventListener('site:entered', intro);
