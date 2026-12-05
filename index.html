@@ -151,14 +151,17 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
   .ab-stage{flex:none;height:calc(var(--u) * 100);min-height:0}
   .ab-skills{left:max(16px,calc(50% - var(--u) * 62));right:auto;top:calc(var(--u) * 1);font-size:clamp(15px,calc(var(--u) * 4.4),22px)}
   .ab-bgs{display:grid;grid-template-columns:1fr 1fr;gap:28px 48px;width:100%;max-width:860px;margin:32px auto 0;padding:0 32px}
-  .ab-col{position:relative;left:auto!important;right:auto!important;bottom:auto;width:auto;margin:0;padding:0}
+  .ab-col{position:relative;left:auto!important;right:auto!important;bottom:auto;width:auto;margin:0;padding:0;text-align:center}
+  .ab-col h3{justify-content:center}
+  .ab-col li{padding-left:0}
+  .ab-col li::before{display:none}
 }
 @media (max-width:560px){
   .ab-stage{--k:.8}
   .ab-box{max-width:calc(100vw - 32px)}
   .nm{white-space:normal}
   .ab-desc{width:calc(100vw - 72px)}
-  .ab-bgs{grid-template-columns:1fr;padding:0 24px;gap:32px}
+  .ab-bgs{grid-template-columns:1fr;padding:0 24px;gap:36px;margin-top:8px}
   .ab-skills{right:auto;left:16px;top:0;flex-direction:column;gap:0}
   .ab-skills svg{margin:2px 0 0 30px;width:50px}
   .ab-desc{font-size:15px}
