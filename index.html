@@ -200,8 +200,11 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
 .pj-ph.c0{background:linear-gradient(150deg,#c02324,#7a0f12)}
 .pj-ph.c1{background:linear-gradient(150deg,#2b2635,#0f0c14)}
 .pj-ph.c2{background:linear-gradient(150deg,#e9a23b,#c4581b)}
-.pj-text{position:absolute;left:27.2cqw;right:4.4cqw;top:3.6cqw}
-.pj-text h3{margin:0;font-weight:800;font-size:max(18px,2.5cqw);line-height:1.08;letter-spacing:-.04em}
+.pj-text{position:absolute;left:27.2cqw;right:4.4cqw;top:3.4cqw}
+/* invisible shape on the right: text above the thumb uses the full width, text lower down wraps clear of the right thumb */
+.pj-text::before{content:"";float:right;width:0;height:12.3cqw}
+.pj-text .tz{float:right;clear:right;width:1.9cqw;height:8.2cqw}
+.pj-text h3{margin:0;font-weight:800;font-size:max(15px,2.05cqw);line-height:1.08;letter-spacing:-.04em}
 .pj-text p{margin:.9cqw 0 0;font-weight:400;font-size:max(11px,1.08cqw);line-height:1.55;color:#625d6b}
 .pj-go{margin-top:1.5cqw;display:inline-flex;align-items:center;gap:.6em;padding:.62cqw 1.5cqw;min-height:26px;border:1.5px solid #17131c;border-radius:999px;background:#fff;color:#17131c;font:600 max(11px,1.02cqw)/1 "Plus Jakarta Sans",sans-serif;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
 .pj-go:hover,.pj-go:focus-visible{background:#c02324;border-color:#c02324;color:#fff}
@@ -631,7 +634,7 @@ if (!document.getElementById('hero')) intro();
 const showcaseContent = {        // each value becomes an editable CMS field
   button: "Click Here",
   projects: [
-    {title: "Tanishq Box Packaging", description: "Elegant navy jewellery packaging with intricate borders for a festive luxury experience.", thumb: "assets/showcase/tanishq.webp"},
+    {title: "Tanishq Box Packaging", description: "Luxury chocolate gifting packaging in a jewellery-inspired box, featuring elegant navy tones and intricate geometric detailing.", thumb: "assets/showcase/tanishq.webp"},
     {title: "Creme Cocoa Packaging", description: "Elegant chocolate packaging with intricate mandala patterns and rich colours.", thumb: "assets/showcase/cremecocoa.webp"},
     {title: "Puffkins Makhana Packaging", description: "Vibrant, flavour-coded makhana packaging with bold type and Indian-inspired patterns.", thumb: "assets/showcase/puffkins.webp"}
   ]
@@ -645,7 +648,7 @@ const arrowIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14
 
 track.innerHTML = P.map((p, i) => `<article class="pj-slide" aria-label="${i + 1} of ${N}"${i ? ' aria-hidden="true"' : ''}>
   <div class="pj-thumb">${p.thumb ? `<img src="${esc(p.thumb)}" alt="${esc(p.title)}" loading="lazy" draggable="false">` : `<div class="pj-ph c${i % 3}">${String(i + 1).padStart(2, '0')}</div>`}</div>
-  <div class="pj-text"><h3>${esc(p.title)}</h3><p>${esc(p.description)}</p>
+  <div class="pj-text"><span class="tz" aria-hidden="true"></span><h3>${esc(p.title)}</h3><p>${esc(p.description)}</p>
   <button class="pj-go" type="button" data-i="${i}"${i ? ' tabindex="-1"' : ''}>${esc(showcaseContent.button)}${arrowIcon}</button></div>
 </article>`).join('');
 $('#pjDots').innerHTML = P.map(() => '<i></i>').join('');
