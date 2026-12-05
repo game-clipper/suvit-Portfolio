@@ -181,6 +181,57 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
   .ab-skills svg{margin:2px 0 0 30px;width:50px}
   .ab-desc{font-size:15px}
 }
+/* ================= SHOWCASE (iPad held in his hands) ================= */
+.pj{position:relative;background:#fff;overflow:hidden;padding-top:clamp(84px,11vh,120px);font-family:"Plus Jakarta Sans",sans-serif;color:#17131c}
+/* soft shadow at the bottom so the device feels held above a surface */
+.pj::after{content:"";position:absolute;left:50%;bottom:-8%;width:min(1100px,90vw);height:34%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(23,19,28,.16),rgba(23,19,28,0));pointer-events:none;z-index:0}
+.pj-art{--W:min(100vw,calc((100svh - 150px) / .43),1700px);position:relative;z-index:1;width:var(--W);aspect-ratio:2660/1340;margin:0 auto calc(var(--W) * -.07);container-type:inline-size}
+.pj-device{position:absolute;inset:0;transform-origin:51% 100%;will-change:transform}
+.pj-device>img{position:absolute;inset:0;width:100%;height:100%;max-width:none;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.pj-hands{z-index:3}
+/* the screen sits exactly on the grey area of the iPad, under the thumbs */
+.pj-screen{position:absolute;z-index:2;left:calc(28.346% - 1px);top:calc(10.448% - 1px);width:calc(45.639% + 2px);height:calc(58.955% + 2px);border-radius:1.55cqw;overflow:hidden;background:#fff;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.pj-screen.drag{cursor:grabbing}
+.pj-track{display:flex;height:100%;will-change:transform}
+.pj-slide{position:relative;flex:0 0 100%;height:100%}
+.pj-thumb{position:absolute;left:7cqw;top:2.6cqw;width:17.4cqw;height:24.2cqw;border-radius:1.3cqw;overflow:hidden;background:#f1eff3;box-shadow:0 .6cqw 1.6cqw -.6cqw rgba(23,19,28,.35)}
+.pj-thumb img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.pj-ph{width:100%;height:100%;display:grid;place-items:center;font-weight:800;font-size:5.2cqw;letter-spacing:-.05em;color:#fff}
+.pj-ph.c0{background:linear-gradient(150deg,#c02324,#7a0f12)}
+.pj-ph.c1{background:linear-gradient(150deg,#2b2635,#0f0c14)}
+.pj-ph.c2{background:linear-gradient(150deg,#e9a23b,#c4581b)}
+.pj-text{position:absolute;left:27.2cqw;right:4.4cqw;top:3.6cqw}
+.pj-text h3{margin:0;font-weight:800;font-size:max(18px,2.5cqw);line-height:1.08;letter-spacing:-.04em}
+.pj-text p{margin:.9cqw 0 0;font-weight:400;font-size:max(11px,1.08cqw);line-height:1.55;color:#625d6b}
+.pj-go{margin-top:1.5cqw;display:inline-flex;align-items:center;gap:.6em;padding:.62cqw 1.5cqw;min-height:26px;border:1.5px solid #17131c;border-radius:999px;background:#fff;color:#17131c;font:600 max(11px,1.02cqw)/1 "Plus Jakarta Sans",sans-serif;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.pj-go:hover,.pj-go:focus-visible{background:#c02324;border-color:#c02324;color:#fff}
+.pj-go svg{width:1em;height:1em}
+.pj-arrow{position:absolute;top:42%;z-index:4;width:max(28px,2.7cqw);height:max(28px,2.7cqw);margin-top:calc(max(28px,2.7cqw) / -2);display:grid;place-items:center;border:0;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 .3cqw 1cqw -.3cqw rgba(23,19,28,.4);color:#17131c;cursor:pointer;transition:opacity .25s,transform .25s}
+.pj-arrow:hover{transform:scale(1.08)}
+.pj-arrow svg{width:46%;height:46%}
+.pj-arrow.prev{left:1cqw}.pj-arrow.next{right:1cqw}
+.pj-arrow[disabled]{opacity:0;pointer-events:none}
+.pj-dots{position:absolute;left:50%;bottom:1.4cqw;z-index:4;display:flex;gap:.6cqw;transform:translateX(-50%)}
+.pj-dots i{width:.55cqw;height:.55cqw;min-width:5px;min-height:5px;border-radius:9px;background:#d6d3db;transition:width .35s,background .35s}
+.pj-dots i.on{width:1.7cqw;min-width:14px;background:#c02324}
+/* zoom into a project ("coming soon" until the project pages are built) */
+.pj-zoom{position:fixed;z-index:80;background:#fff;overflow:hidden;display:none}
+.pj-zoom.on{display:block}
+.pj-page{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;opacity:0}
+.pj-back{position:absolute;top:clamp(16px,3vw,32px);left:clamp(16px,3vw,44px);display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border:1.5px solid #17131c;border-radius:999px;background:#fff;font:600 15px/1 "Plus Jakarta Sans",sans-serif;color:#17131c;cursor:pointer}
+.pj-back:hover{background:#17131c;color:#fff}
+.pj-page .k{font-weight:600;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#c02324}
+.pj-page h2{font-weight:800;font-size:clamp(36px,7vw,96px);line-height:1;letter-spacing:-.05em}
+.pj-page p{max-width:40ch;color:#625d6b;font-size:clamp(15px,1.3vw,18px)}
+/* phones: the screen fills the width, the arms run off both sides */
+@media (max-width:1100px) and (orientation:portrait){
+  .pj-art{--W:150vw;margin-left:calc(50vw - 150vw * .5117);margin-bottom:0}
+}
+@media (max-width:760px){
+  .pj{padding-top:84px}
+  .pj-art{--W:206vw;margin-left:calc(50vw - 206vw * .5117)}
+  .pj-thumb{left:6.4cqw}
+}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -250,6 +301,28 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
     <div class="ab-col r" id="abEdu"></div>
   </div>
 </section>
+<section class="pj" id="showcase" aria-label="Showcase">
+  <div class="pj-art" id="pjArt">
+    <div class="pj-device" id="pjDevice">
+      <img src="assets/showcase/ipad.webp" alt="" width="2000" height="1008" loading="lazy">
+      <div class="pj-screen" id="pjScreen" aria-roledescription="carousel" aria-label="Projects">
+        <div class="pj-track" id="pjTrack"></div>
+        <button class="pj-arrow prev" id="pjPrev" type="button" aria-label="Previous project"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="pj-arrow next" id="pjNext" type="button" aria-label="Next project"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="pj-dots" id="pjDots" aria-hidden="true"></div>
+      </div>
+      <img class="pj-hands" src="assets/showcase/hands.webp" alt="Suvit's hands holding an iPad" width="2000" height="1008" loading="lazy">
+    </div>
+  </div>
+</section>
+<div class="pj-zoom" id="pjZoom" role="dialog" aria-modal="true" aria-label="Project">
+  <div class="pj-page" id="pjPage">
+    <button class="pj-back" id="pjBack" type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button>
+    <span class="k">Coming soon</span>
+    <h2 id="pjPageTitle"></h2>
+    <p>This project page is being put together. Check back soon.</p>
+  </div>
+</div>
 
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
@@ -551,6 +624,127 @@ function intro(){
 addEventListener('site:entered', intro);
 // if the hero is not on the page (or already passed), run straight away
 if (!document.getElementById('hero')) intro();
+}
+
+/* ===== SHOWCASE ===== */
+{
+const showcaseContent = {        // each value becomes an editable CMS field
+  button: "Click Here",
+  projects: [
+    {title: "Project 01", description: "A short line about this project goes here.", thumb: ""},
+    {title: "Project 02", description: "A short line about this project goes here.", thumb: ""},
+    {title: "Project 03", description: "A short line about this project goes here.", thumb: ""}
+  ]
+};
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const g = window.gsap, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const P = showcaseContent.projects, N = P.length;
+const sec = $('#showcase'), screen = $('#pjScreen'), track = $('#pjTrack'), device = $('#pjDevice');
+const arrowIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+track.innerHTML = P.map((p, i) => `<article class="pj-slide" aria-label="${i + 1} of ${N}"${i ? ' aria-hidden="true"' : ''}>
+  <div class="pj-thumb">${p.thumb ? `<img src="${esc(p.thumb)}" alt="${esc(p.title)}">` : `<div class="pj-ph c${i % 3}">${String(i + 1).padStart(2, '0')}</div>`}</div>
+  <div class="pj-text"><h3>${esc(p.title)}</h3><p>${esc(p.description)}</p>
+  <button class="pj-go" type="button" data-i="${i}"${i ? ' tabindex="-1"' : ''}>${esc(showcaseContent.button)}${arrowIcon}</button></div>
+</article>`).join('');
+$('#pjDots').innerHTML = P.map(() => '<i></i>').join('');
+const slides = [...track.children], dots = [...$('#pjDots').children];
+
+let idx = 0;
+function show(i, dir){
+  idx = Math.max(0, Math.min(N - 1, i));
+  const x = -idx * 100;
+  if (g && !reduce) g.to(track, {xPercent:x, duration:.6, ease:'power3.out'}); else track.style.transform = `translateX(${x}%)`;
+  slides.forEach((s, k) => { s.setAttribute('aria-hidden', k !== idx); s.querySelector('.pj-go').tabIndex = k === idx ? 0 : -1; });
+  dots.forEach((d, k) => d.classList.toggle('on', k === idx));
+  $('#pjPrev').disabled = idx === 0;
+  $('#pjNext').disabled = idx === N - 1;
+  // the hands give a small tilt in the direction of the swipe, then settle
+  if (dir && g && !reduce) g.timeline().to(device, {rotation:dir * -1.4, x:dir * -6, duration:.22, ease:'power2.out'}).to(device, {rotation:0, x:0, duration:.7, ease:'elastic.out(1,.55)'});
+}
+$('#pjPrev').addEventListener('click', () => show(idx - 1, -1));
+$('#pjNext').addEventListener('click', () => show(idx + 1, 1));
+show(0);
+
+// swipe / drag on the screen
+let sx = 0, sy = 0, dx = 0, dragging = false, moved = false, w = 1;
+screen.addEventListener('pointerdown', e => {
+  if (e.button || e.target.closest('.pj-arrow')) return;
+  dragging = true; moved = false; sx = e.clientX; sy = e.clientY; dx = 0; w = screen.clientWidth;
+  if (g) g.killTweensOf(track);
+});
+addEventListener('pointermove', e => {
+  if (!dragging) return;
+  dx = e.clientX - sx;
+  if (!moved && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(e.clientY - sy)){ moved = true; screen.classList.add('drag'); try { screen.setPointerCapture(e.pointerId); } catch(_){} }
+  if (!moved) return;
+  const atEdge = (idx === 0 && dx > 0) || (idx === N - 1 && dx < 0);
+  const off = (atEdge ? dx * .3 : dx) / w * 100;
+  if (g) g.set(track, {xPercent:-idx * 100 + off}); else track.style.transform = `translateX(${-idx * 100 + off}%)`;
+});
+const end = () => {
+  if (!dragging) return; dragging = false; screen.classList.remove('drag');
+  if (!moved) return;
+  if (dx < -w * .15 && idx < N - 1) show(idx + 1, 1);
+  else if (dx > w * .15 && idx > 0) show(idx - 1, -1);
+  else show(idx);
+};
+addEventListener('pointerup', end); addEventListener('pointercancel', end);
+screen.addEventListener('click', e => { if (moved){ e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+
+// keyboard arrows while the showcase is on screen
+let inView = false;
+new IntersectionObserver(es => es.forEach(e => inView = e.isIntersecting), {threshold:.5}).observe(sec);
+addEventListener('keydown', e => {
+  if (!inView || zoom.classList.contains('on') || e.target.closest('input,textarea')) return;
+  if (e.key === 'ArrowRight' && idx < N - 1){ e.preventDefault(); show(idx + 1, 1); }
+  if (e.key === 'ArrowLeft' && idx > 0){ e.preventDefault(); show(idx - 1, -1); }
+});
+
+// Click Here: the iPad dips, then the screen zooms up to fill the browser
+const zoom = $('#pjZoom'), page = $('#pjPage');
+function rectOf(){ const r = screen.getBoundingClientRect(); return {left:r.left, top:r.top, width:r.width, height:r.height, borderRadius:getComputedStyle(screen).borderRadius}; }
+function openProject(i){
+  $('#pjPageTitle').textContent = P[i].title;
+  document.documentElement.classList.add('menu-open');
+  zoom.classList.add('on');
+  if (!g || reduce){ g && g.set(zoom, {left:0, top:0, width:'100%', height:'100%', borderRadius:0}); g ? g.set(page, {opacity:1}) : page.style.opacity = 1; $('#pjBack').focus(); return; }
+  g.set(zoom, {...rectOf(), opacity:0}); g.set(page, {opacity:0});
+  g.timeline()
+    .to(device, {scale:.985, y:4, duration:.14, ease:'power2.out'})
+    .to(device, {scale:1, y:0, duration:.3, ease:'power2.out'})
+    .to(zoom, {opacity:1, duration:.12}, '-=.25')
+    .to(zoom, {left:0, top:0, width:innerWidth, height:innerHeight, borderRadius:0, duration:.75, ease:'power3.inOut'}, '-=.15')
+    .to(page, {opacity:1, duration:.4}, '-=.15')
+    .add(() => { g.set(zoom, {width:'100%', height:'100%'}); $('#pjBack').focus(); });
+}
+function closeProject(){
+  if (!zoom.classList.contains('on')) return;
+  const done = () => { zoom.classList.remove('on'); document.documentElement.classList.remove('menu-open'); g && g.set(zoom, {clearProps:'all'}); screen.querySelector('.pj-slide:not([aria-hidden="true"]) .pj-go').focus({preventScroll:true}); };
+  if (!g || reduce) return done();
+  g.timeline({onComplete:done})
+    .to(page, {opacity:0, duration:.2})
+    .to(zoom, {...rectOf(), duration:.65, ease:'power3.inOut'})
+    .to(zoom, {opacity:0, duration:.15});
+}
+track.addEventListener('click', e => { const b = e.target.closest('.pj-go'); if (b) openProject(+b.dataset.i); });
+$('#pjBack').addEventListener('click', closeProject);
+addEventListener('keydown', e => { if (e.key === 'Escape') closeProject(); });
+
+// entrance when it first scrolls into view, with a small nudge that hints the screen can be swiped
+if (g && !reduce){
+  g.set(device, {yPercent:14, opacity:0});
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return; io.disconnect();
+    g.timeline()
+      .to(device, {yPercent:0, opacity:1, duration:1.1, ease:'power3.out'})
+      .from(['.pj-slide:first-child .pj-thumb', '.pj-slide:first-child .pj-text > *'], {y:18, opacity:0, duration:.6, stagger:.08, ease:'power3.out'}, '-=.5')
+      .to(track, {xPercent:-7, duration:.45, ease:'power2.inOut'}, '+=.3')
+      .to(track, {xPercent:0, duration:.6, ease:'elastic.out(1,.6)'});
+  }), {threshold:.35});
+  io.observe(sec);
+}
 }
 
 </script>
