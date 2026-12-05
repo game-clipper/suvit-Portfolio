@@ -88,7 +88,14 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
 .ab{--red:#c02324;--ink:#17131c;--mute:#625d6b;position:relative;background:#fff;color:var(--ink);font-family:"Plus Jakarta Sans",sans-serif;min-height:max(100svh,720px);display:flex;flex-direction:column;padding-top:clamp(96px,12vh,128px);overflow:hidden}
 .ab-head{position:relative;z-index:6;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 20px}
 /* selection box, like an object selected in Illustrator */
-.ab-box{position:relative;padding:.22em .42em .26em;font-weight:800;font-size:var(--fs,clamp(32px,4.4vw,68px));line-height:1.04;letter-spacing:-.045em;white-space:nowrap}
+.ab-box{position:relative;margin-bottom:clamp(26px,4vh,44px)}
+.ab-box.is-name{padding:.22em .42em .26em;font-size:var(--fs,clamp(32px,4.4vw,68px))}
+.ab-box.is-desc{padding:clamp(16px,2vw,26px) clamp(18px,2.4vw,34px)}
+.ab-box.is-name .ab-desc,.ab-box.is-desc .nm{display:none}
+.ab-clip{display:flex;justify-content:center;align-items:flex-start}
+.ab-box.sizing .ab-clip{position:absolute;inset:0;overflow:hidden;padding:inherit}
+.ab-box.sizing .ab-clip>*{flex:none}
+.nm{font-weight:800;line-height:1.04;letter-spacing:-.045em;white-space:nowrap}
 .ab-box .frame{position:absolute;inset:0;border:1.5px solid var(--red);pointer-events:none}
 .ab-box .hd{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;background:#fff;border:1.5px solid var(--red);pointer-events:none}
 .ab-box .hd.tl{left:0;top:0}.ab-box .hd.tr{left:100%;top:0}.ab-box .hd.bl{left:0;top:100%}.ab-box .hd.br{left:100%;top:100%}
@@ -97,11 +104,12 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
 .ab-box .nm .c{display:inline-block}
 .ab-box .nm .hl{color:var(--red)}
 .ab-cursor{position:absolute;left:0;top:0;width:34px;height:34px;z-index:7;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(192,35,36,.35))}
-.ab-desc{max-width:62ch;margin:clamp(14px,1.8vh,22px) auto 0;font-weight:400;font-size:clamp(15px,min(1.15vw,2vh),18px);line-height:1.65;color:var(--mute)}
+.ab-desc{width:min(62ch,calc(100vw - 110px));margin:0;font-weight:400;font-size:clamp(15px,min(1.15vw,2vh),18px);line-height:1.65;color:var(--mute)}
 .ab-desc .dw{display:inline-block}
 
 /* stage: character, icon cards, dashed pockets (sizes follow the stage height) */
 .ab-stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:30%;z-index:5;pointer-events:none;background:linear-gradient(rgba(255,255,255,0),#fff 80%)}
+.ab-scene{position:absolute;left:0;right:0;bottom:0;height:calc(var(--u) * 100)}
 .ab-stage{position:relative;overflow:hidden;flex:1;min-height:420px;--u:5px;margin-top:clamp(10px,2vh,24px)}
 .ab-char{position:absolute;left:50%;top:calc(var(--u) * 2);width:calc(calc(var(--u) * 165) * 535 / 1644);height:calc(var(--u) * 98);margin-left:calc(calc(var(--u) * 165) * -535 / 1644 / 2);overflow:hidden;z-index:4}
 .ab-char img{width:100%;height:auto;max-width:none}
@@ -131,19 +139,21 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
 .ab-col .m{display:block;font-weight:400;font-size:14px;color:var(--mute);line-height:1.5}
 
 /* hidden until the intro runs (so nothing flashes) */
-.ab:not(.played) .ab-box,.ab:not(.played) .ab-desc,.ab:not(.played) .ab-stage>*,.ab:not(.played) .ab-col,.ab:not(.played) .ab-cursor{visibility:hidden}
+.ab:not(.played) .ab-box,.ab:not(.played) .ab-desc,.ab:not(.played) .ab-scene>*,.ab:not(.played) .ab-col,.ab:not(.played) .ab-cursor{visibility:hidden}
 
 /* tablets and phones: stack everything */
 @media (max-width:1100px){
   .ab{min-height:0;padding-bottom:40px}
-  .ab-stage{flex:none;height:clamp(380px,78vw,620px);min-height:0}
+  .ab-stage{flex:none;height:calc(var(--u) * 100);min-height:0}
   .ab-skills{left:max(16px,calc(50% - var(--u) * 62));right:auto;top:calc(var(--u) * 1);font-size:clamp(15px,calc(var(--u) * 4.4),22px)}
   .ab-bgs{display:grid;grid-template-columns:1fr 1fr;gap:28px 48px;width:100%;max-width:860px;margin:32px auto 0;padding:0 32px}
   .ab-col{position:relative;left:auto!important;right:auto!important;bottom:auto;width:auto;margin:0;padding:0}
 }
 @media (max-width:560px){
   .ab-stage{--k:.8}
-  .ab-box{white-space:normal;max-width:calc(100vw - 32px)}
+  .ab-box{max-width:calc(100vw - 32px)}
+  .nm{white-space:normal}
+  .ab-desc{width:calc(100vw - 72px)}
   .ab-bgs{grid-template-columns:1fr;padding:0 24px;gap:32px}
   .ab-skills{right:auto;left:16px;top:0;flex-direction:column;gap:0}
   .ab-skills svg{margin:2px 0 0 30px;width:50px}
@@ -186,16 +196,19 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
 
 <section class="ab" id="about" aria-label="About me">
   <div class="ab-head">
-    <div class="ab-box" id="abBox">
+    <div class="ab-box is-desc" id="abBox">
       <span class="frame"></span>
       <span class="hd tl"></span><span class="hd tr"></span><span class="hd bl"></span><span class="hd br"></span>
-      <h2 class="nm" id="abName"></h2>
+      <div class="ab-clip" id="abClip">
+        <h2 class="nm" id="abName"></h2>
+        <p class="ab-desc" id="abDesc"></p>
+      </div>
     </div>
-    <p class="ab-desc" id="abDesc"></p>
     <svg class="ab-cursor" id="abCursor" viewBox="0 0 34 34" aria-hidden="true"><path d="M4 3 L29 15 L18 18 L14 30 Z" fill="#c02324" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg>
   </div>
 
   <div class="ab-stage" id="abStage">
+    <div class="ab-scene">
     <div class="ab-skills" id="abSkills"><span id="abSkillsText"></span>
       <svg viewBox="0 0 90 70" aria-hidden="true"><path id="abSquiggle" d="M4 8 C 30 2, 44 18, 30 30 C 18 40, 30 54, 46 44 C 58 36, 48 24, 40 34 C 34 44, 52 60, 84 62 M 74 54 L 84 62 L 72 67"/></svg>
     </div>
@@ -206,6 +219,7 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
     <div class="ab-pocket l"></div>
     <div class="ab-pocket r"></div>
     <div class="ab-char" id="abChar"><img src="assets/about/character.webp" alt="Illustrated Suvit holding a tablet and stylus" width="535" height="1644"></div>
+    </div>
   </div>
 
   <div class="ab-bgs">
@@ -387,7 +401,12 @@ $('#abEdu').innerHTML = list(aboutContent.educationTitle, aboutContent.education
 
 // ---- stage unit: 1% of the stage height (sizes of character, cards and pockets follow it) ----
 const stageEl = $('#abStage');
-new ResizeObserver(() => stageEl.style.setProperty('--u', stageEl.clientHeight / 100 + 'px')).observe(stageEl);
+const sizeStage = () => {
+  const w = stageEl.clientWidth, side = innerWidth > 1100;          // on desktop the lists sit beside the cards
+  const u = side ? Math.min(stageEl.clientHeight / 100, w / 300) : Math.min(w / 120, 6.2);
+  if (Math.abs((parseFloat(stageEl.style.getPropertyValue('--u')) || 0) - u) > .01) stageEl.style.setProperty('--u', u + 'px');
+};
+sizeStage(); new ResizeObserver(sizeStage).observe(stageEl);
 
 // ---- nav ----
 const nav = $('#nav'), pill = $('#navPill'), links = $$('#navLinks a');
@@ -417,7 +436,7 @@ function cursorAtCorner(dx = 0, dy = 0){
   const x = h.left - r.left + h.width / 2 - 4 + dx;
   return {x: Math.min(x, r.width - 30), y: h.top - r.top + h.height / 2 - 3 + dy};   // stays on screen
 }
-addEventListener('resize', () => { if (ab.classList.contains('played') && g) g.set(cursor, cursorAtCorner(10, 10)); });
+addEventListener('resize', () => { if (ab.classList.contains('played') && g && !box.classList.contains('sizing') && !box.classList.contains('is-name')) g.set(cursor, cursorAtCorner(14, 14)); });
 
 // ---- intro (runs once, right after ENTER) ----
 let played = false;
@@ -425,26 +444,40 @@ function intro(){
   if (played) return; played = true;
   nav.classList.add('on'); setActive(current);
   ab.classList.add('played');
-  if (!g || reduce){ if (g) g.set(cursor, cursorAtCorner(10, 10)); return; }
-  const finalFs = parseFloat(getComputedStyle(box).fontSize);
-  const bigFs = Math.min(finalFs * 1.5, (innerWidth - 60) / (box.offsetWidth / finalFs));   // big, but never wider than the screen
-  g.set(box, {'--fs': bigFs + 'px'});
+  if (!g || reduce){ if (g) g.set(cursor, cursorAtCorner(14, 14)); return; }
   const slots = $$('.ab-slot'), sq = $('#abSquiggle'), len = sq.getTotalLength();
   g.set(sq, {strokeDasharray: len, strokeDashoffset: len});
-  const start = cursorAtCorner(220, 140);
+  // measure the open description box, then start with the name
+  const openW = box.offsetWidth, openH = box.offsetHeight;
+  box.classList.replace('is-desc', 'is-name');
+  const nameFs = parseFloat(getComputedStyle(box).fontSize);
+  const fitFs = Math.min(nameFs * 1.25, nameFs * (innerWidth - 40) / box.offsetWidth);
+  g.set(box, {'--fs': fitFs + 'px'});
+  const follow = () => g.set(cursor, cursorAtCorner());
+  const rest = () => cursorAtCorner(14, 14);
   const tl = g.timeline({defaults:{ease:'power3.out'}, delay:.35});
   tl.from(box.querySelector('.frame'), {clipPath:'inset(50% 50% 50% 50%)', duration:.6, ease:'power3.inOut'})
     .from(box.querySelectorAll('.hd'), {scale:0, duration:.35, stagger:.06, ease:'back.out(3)'}, '-=.25')
     .from('#abName .c', {yPercent:100, opacity:0, duration:.6, stagger:.03}, '-=.2')
-    // cursor flies to the corner handle, grabs it and shrinks the box
-    .fromTo(cursor, {...start, opacity:0}, {x:() => cursorAtCorner().x, y:() => cursorAtCorner().y, opacity:1, duration:.7, ease:'power2.inOut'}, '+=.15')
+    // cursor grabs the corner and shrinks the box until the name is gone
+    .fromTo(cursor, {...cursorAtCorner(220, 140), opacity:0}, {x:() => cursorAtCorner().x, y:() => cursorAtCorner().y, opacity:1, duration:.7, ease:'power2.inOut'}, '+=.5')
     .to(cursor, {scale:.82, duration:.12}, '+=.05')
-    .to(box, {'--fs': finalFs + 'px', duration:.9, ease:'power3.inOut', onUpdate:() => g.set(cursor, cursorAtCorner())})
+    .to(box, {'--fs':'1px', duration:1, ease:'power3.in', onUpdate:follow})
+    .to('#abName', {opacity:0, duration:.25}, '-=.3')
+    // swap to the description and drag the box open again
+    .add(() => {
+      box.classList.replace('is-name', 'is-desc');
+      box.classList.add('sizing');
+      g.set(box, {clearProps:'--fs', width:14, height:14});
+      g.set('#abDesc .dw', {opacity:0, y:10});
+      follow();
+    }, '+=.1')
+    .to(box, {width:openW, height:openH, duration:1.1, ease:'power3.inOut', onUpdate:follow}, '+=.15')
+    .to('#abDesc .dw', {opacity:1, y:0, duration:.45, stagger:.008}, '-=.55')
+    .add(() => { box.classList.remove('sizing'); g.set(box, {clearProps:'width,height'}); })
     .to(cursor, {scale:1, duration:.15})
-    .to(cursor, {x:() => cursorAtCorner(10, 10).x, y:() => cursorAtCorner(10, 10).y, duration:.4, ease:'power2.out'})
-    .set(box, {clearProps:'--fs'})
-    // description
-    .from('#abDesc .dw', {y:12, opacity:0, filter:'blur(4px)', duration:.5, stagger:.012}, '-=.3')
+    .to(cursor, {x:() => rest().x, y:() => rest().y, duration:.4, ease:'power2.out'})
+    .to(cursor, {opacity:() => innerWidth < 560 ? 0 : 1, duration:.3}, '<')
     // stage
     .from('#abChar', {yPercent:8, opacity:0, duration:1}, '-=.9')
     .from('.ab-pocket', {yPercent:30, opacity:0, duration:.8, stagger:.08}, '<')
