@@ -409,6 +409,8 @@ let introDone = false;
 const sizeStage = () => {
   const w = stageEl.clientWidth, side = innerWidth > 1100;   // on desktop the lists sit beside the cards
   const head = $('.ab-head');
+  if (introDone && sizeStage.w !== innerWidth) head.style.minHeight = '';   // re-measure only when the width really changes
+  sizeStage.w = innerWidth;
   let u;
   if (side){
     const cs = getComputedStyle(ab);
@@ -469,13 +471,13 @@ function intro(){
   g.set(sq, {strokeDasharray: len, strokeDashoffset: len});
   // measure the open description box, then start with the name
   const openW = box.offsetWidth, openH = box.offsetHeight;
-  const headEl = $('.ab-head'), descHeadH = headEl.offsetHeight;
+  const headEl = $('.ab-head'), descHeadH = headEl.getBoundingClientRect().height;
   box.classList.replace('is-desc', 'is-name');
   const nameFs = parseFloat(getComputedStyle(box).fontSize);
   const fitFs = Math.min(nameFs * 1.25, nameFs * (innerWidth - 40) / box.offsetWidth);
   g.set(box, {'--fs': fitFs + 'px'});
   // lock the space above the character so it never moves while the box changes
-  headEl.style.height = Math.max(descHeadH, headEl.offsetHeight) + 'px';
+  headEl.style.height = Math.max(descHeadH, headEl.getBoundingClientRect().height) + 'px';
   const follow = () => g.set(cursor, cursorAtCorner());
   const rest = () => cursorAtCorner(14, 14);
   const tl = g.timeline({defaults:{ease:'power3.out'}, delay:.35});
@@ -505,7 +507,7 @@ function intro(){
     })
     .to(box, {width:openW, height:openH, duration:.95, ease:'power2.out', onUpdate:follow})
     .to('#abDesc .dw', {opacity:1, y:0, duration:.4, stagger:.006}, '-=.75')
-    .add(() => { box.classList.remove('sizing'); g.set(box, {clearProps:'width,height'}); introDone = true; headEl.style.height = ''; g.set(nm, {clearProps:'width'}); })
+    .add(() => { box.classList.remove('sizing'); g.set(box, {clearProps:'width,height'}); introDone = true; headEl.style.minHeight = headEl.style.height; headEl.style.height = ''; g.set(nm, {clearProps:'width'}); })
     .to(cursor, {scale:1, duration:.15})
     .to(cursor, {x:() => rest().x, y:() => rest().y, duration:.4, ease:'power2.out'})
     .to(cursor, {opacity:() => innerWidth < 560 ? 0 : 1, duration:.3}, '<')
