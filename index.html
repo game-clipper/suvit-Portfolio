@@ -162,7 +162,7 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
 
 /* tablets and phones: stack everything */
 @media (max-width:1100px){
-  .ab{min-height:0;padding-bottom:40px}
+  .ab{min-height:0;padding-bottom:24px}
   .ab-stage{flex:none;height:calc(var(--u) * 100);min-height:0}
   .ab-skills{left:max(16px,calc(50% - var(--u) * 62));right:auto;top:calc(var(--u) * 1);font-size:clamp(15px,calc(var(--u) * 4.4),22px)}
   .ab-bgs{display:grid;grid-template-columns:1fr 1fr;gap:28px 48px;width:100%;max-width:860px;margin:32px auto 0;padding:0 32px}
@@ -182,13 +182,18 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
   .ab-desc{font-size:15px}
 }
 /* ================= SHOWCASE (iPad held in his hands) ================= */
-.pj{position:relative;background:#fff;overflow:hidden;padding-top:clamp(84px,11vh,120px);font-family:"Plus Jakarta Sans",sans-serif;color:#17131c}
+.pj{position:relative;background:#fff;overflow:hidden;padding-top:clamp(28px,4.5vh,52px);font-family:"Plus Jakarta Sans",sans-serif;color:#17131c}
+.pj-title{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 clamp(4px,1.2vh,14px);font-weight:800;font-size:clamp(22px,2.1vw,32px);letter-spacing:-.03em}
+.pj-title svg{width:.85em;height:.85em;flex:none}
+.pj.zooming{overflow:visible;z-index:90}
+.pj.zooming .pj-art{z-index:5}
 /* soft shadow at the bottom so the device feels held above a surface */
 .pj::after{content:"";position:absolute;left:50%;bottom:-8%;width:min(1100px,90vw);height:34%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(23,19,28,.16),rgba(23,19,28,0));pointer-events:none;z-index:0}
 .pj-art{--W:min(100vw,calc((100svh - 150px) / .43),1700px);position:relative;z-index:1;width:var(--W);aspect-ratio:2660/1340;margin:0 auto calc(var(--W) * -.07);container-type:inline-size}
 .pj-device{position:absolute;inset:0;transform-origin:51% 100%;will-change:transform}
 .pj-device>img{position:absolute;inset:0;width:100%;height:100%;max-width:none;pointer-events:none;user-select:none;-webkit-user-drag:none}
-.pj-hands{z-index:3}
+.pj-shadow{z-index:3}
+.pj-hands{z-index:4}
 /* the screen sits exactly on the grey area of the iPad, under the thumbs */
 .pj-screen{position:absolute;z-index:2;left:calc(28.346% - 1px);top:calc(10.448% - 1px);width:calc(45.639% + 2px);height:calc(58.955% + 2px);border-radius:1.55cqw;overflow:hidden;background:#fff;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .pj-screen.drag{cursor:grabbing}
@@ -210,6 +215,9 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
 .pj-homebar{position:absolute;left:50%;bottom:.65cqw;z-index:5;width:7.4cqw;height:max(3px,.38cqw);margin-left:-3.7cqw;border-radius:9px;background:#17131c;opacity:.85;pointer-events:none}
 .pj-glass{position:absolute;inset:0;z-index:6;pointer-events:none;background:linear-gradient(118deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.22) 42%,rgba(255,255,255,0) 52%,rgba(255,255,255,0) 64%,rgba(255,255,255,.1) 70%,rgba(255,255,255,0) 76%);mix-blend-mode:screen}
 .pj-screen::before{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;box-shadow:inset 0 0 1.2cqw rgba(0,0,0,.08)}
+.pj-app{position:absolute;inset:0;z-index:4;background:#fff;display:none;will-change:clip-path}
+.pj-app-in{position:absolute;transform-origin:0 0;pointer-events:none}
+.pj-app-in .pj-page{opacity:1}
 .pj-wake{position:absolute;inset:0;z-index:7;background:#0c0b0f;pointer-events:none}
 .pj-thumb img{width:100%;height:100%;object-fit:cover;pointer-events:none}
 .pj-ph{width:100%;height:100%;display:grid;place-items:center;font-weight:800;font-size:5.2cqw;letter-spacing:-.05em;color:#fff}
@@ -234,7 +242,7 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
 .pj-dots i{width:.55cqw;height:.55cqw;min-width:5px;min-height:5px;border-radius:9px;background:#d6d3db;transition:width .35s,background .35s}
 .pj-dots i.on{width:1.7cqw;min-width:14px;background:#c02324}
 /* zoom into a project ("coming soon" until the project pages are built) */
-.pj-zoom{position:fixed;z-index:80;background:#fff;overflow:hidden;display:none}
+.pj-zoom{position:fixed;inset:0;z-index:95;background:#fff;overflow:hidden;display:none}
 .pj-zoom.on{display:block}
 .pj-page{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;opacity:0}
 .pj-back{position:absolute;top:clamp(16px,3vw,32px);left:clamp(16px,3vw,44px);display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border:1.5px solid #17131c;border-radius:999px;background:#fff;font:600 15px/1 "Plus Jakarta Sans",sans-serif;color:#17131c;cursor:pointer}
@@ -247,16 +255,17 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
   .pj-art{--W:150vw;margin-left:calc(50vw - 150vw * .5117);margin-bottom:0}
 }
 @media (max-width:760px){
-  .pj{padding-top:84px}
+  .pj{padding-top:24px}
   .pj-art{--W:150vw;margin-left:calc(50vw - 150vw * .5117)}
   .pj-thumb{left:5.4cqw;top:4.6cqw;width:12.8cqw;height:17.8cqw}
   .pj-text{left:20.6cqw;right:3.6cqw}
   .pj-dots{left:11.8cqw;bottom:2.6cqw}
   .pj-go{margin-top:1.1cqw}
   .pj-arrow{display:none}
-  .pj-text h3{font-size:calc(max(13px,2.05cqw) * var(--k,1))}
-  .pj-text p{font-size:calc(max(9.5px,1.08cqw) * var(--k,1))}
-  .pj-go{font-size:calc(max(9.5px,1.02cqw) * var(--k,1));min-height:calc(21px * var(--k,1))}
+  .pj-text{top:4.6cqw}
+  .pj-text h3{font-size:calc(max(12px,2.05cqw) * var(--k,1))}
+  .pj-text p{font-size:calc(max(9px,1.08cqw) * var(--k,1));margin-top:.7cqw}
+  .pj-go{font-size:calc(max(9px,1.02cqw) * var(--k,1));min-height:calc(19px * var(--k,1));padding:.45cqw 1.3cqw}
 }
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -328,6 +337,7 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
   </div>
 </section>
 <section class="pj" id="showcase" aria-label="Showcase">
+  <h2 class="pj-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 L18 18 M18 8 V18 H8" fill="none" stroke="#c02324" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="pjHeading">Showcase</span></h2>
   <div class="pj-art" id="pjArt">
     <div class="pj-device" id="pjDevice">
       <img src="assets/showcase/ipad.webp" alt="" width="2000" height="1008" loading="lazy">
@@ -342,11 +352,13 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
         </div>
         <div class="pj-homebar" aria-hidden="true"></div>
         <div class="pj-glass" aria-hidden="true"></div>
+        <div class="pj-app" id="pjApp" aria-hidden="true"><div class="pj-app-in" id="pjAppIn"></div></div>
         <div class="pj-wake" id="pjWake" aria-hidden="true"></div>
         <button class="pj-arrow prev" id="pjPrev" type="button" aria-label="Previous project"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button class="pj-arrow next" id="pjNext" type="button" aria-label="Next project"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <div class="pj-dots" id="pjDots" aria-hidden="true"></div>
       </div>
+      <img class="pj-shadow" src="assets/showcase/shadow.webp" alt="" width="2000" height="1008" loading="lazy">
       <img class="pj-hands" src="assets/showcase/hands.webp" alt="Suvit's hands holding an iPad" width="2000" height="1008" loading="lazy">
     </div>
   </div>
@@ -570,7 +582,7 @@ links.concat($$('.nav-logo')).forEach(a => a.addEventListener('click', e => {
   e.preventDefault(); setMenu(false);
   if (a.dataset.go === 'top') return scrollTo({top:0, behavior:'smooth'});
   const t = document.getElementById(a.dataset.sec);
-  if (t) scrollTo({top: a.dataset.sec === 'about' ? 0 : t.getBoundingClientRect().top + scrollY - 70, behavior:'smooth'});
+  if (t) scrollTo({top: a.dataset.sec === 'about' ? 0 : t.getBoundingClientRect().top + scrollY - nav.offsetHeight + 4, behavior:'smooth'});
 }));
 function setMenu(open){
   nav.classList.toggle('open', open);
@@ -678,6 +690,7 @@ if (!document.getElementById('hero')) intro();
 /* ===== SHOWCASE ===== */
 {
 const showcaseContent = {        // each value becomes an editable CMS field
+  heading: "Showcase",
   button: "Click Here",
   projects: [
     {title: "Tanishq Box Packaging", description: "Jewellery-inspired chocolate gift box in elegant navy with intricate geometric detailing.", thumb: "assets/showcase/tanishq.webp"},
@@ -697,6 +710,7 @@ track.innerHTML = P.map((p, i) => `<article class="pj-slide" aria-label="${i + 1
   <div class="pj-text"><span class="tz" aria-hidden="true"></span><h3>${esc(p.title)}</h3><p>${esc(p.description)}</p>
   <button class="pj-go" type="button" data-i="${i}"${i ? ' tabindex="-1"' : ''}>${esc(showcaseContent.button)}${arrowIcon}</button></div>
 </article>`).join('');
+$('#pjHeading').textContent = showcaseContent.heading;
 $('#pjDots').innerHTML = P.map(() => '<i></i>').join('');
 const slides = [...track.children], dots = [...$('#pjDots').children];
 
@@ -803,36 +817,79 @@ screen.addEventListener('click', e => { if (moved){ e.stopPropagation(); e.preve
 let inView = false;
 new IntersectionObserver(es => es.forEach(e => inView = e.isIntersecting), {threshold:.5}).observe(sec);
 addEventListener('keydown', e => {
-  if (!inView || zoom.classList.contains('on') || e.target.closest('input,textarea')) return;
+  if (!inView || busyZoom || zoom.classList.contains('on') || e.target.closest('input,textarea')) return;
   if (e.key === 'ArrowRight' && idx < N - 1){ e.preventDefault(); show(idx + 1, 1); }
   if (e.key === 'ArrowLeft' && idx > 0){ e.preventDefault(); show(idx - 1, -1); }
 });
 
-// Click Here: the iPad dips, then the screen zooms up to fill the browser
-const zoom = $('#pjZoom'), page = $('#pjPage');
-function rectOf(){ const r = screen.getBoundingClientRect(); return {left:r.left, top:r.top, width:r.width, height:r.height, borderRadius:getComputedStyle(screen).borderRadius}; }
+// Click Here, like opening an app on a real iPad:
+// the button presses in, the project page grows out of the thumbnail to fill the iPad screen,
+// then the view moves in towards the iPad until its screen fills the browser (hands slide out of view).
+// Back plays the same in reverse.
+const zoom = $('#pjZoom'), page = $('#pjPage'), app = $('#pjApp'), appIn = $('#pjAppIn'), art = $('#pjArt');
+const chrome = ['.pj-status', '.pj-homebar', '.pj-glass', '.pj-arrow', '.pj-dots'];
+let cam = null, busyZoom = false, usedKeys = false;
+addEventListener('keydown', e => { if (e.key === 'Tab' || e.key === 'Enter' || e.key === ' ') usedKeys = true; });
+addEventListener('pointerdown', () => usedKeys = false);
+function measure(i){
+  g.set(device, {rotation:0, x:0, y:0, scale:1});
+  const sr = screen.getBoundingClientRect(), ar = art.getBoundingClientRect(), tr = thumbs[i].getBoundingClientRect();
+  const vw = innerWidth, vh = innerHeight, S = Math.max(vw / sr.width, vh / sr.height) * 1.002;
+  const rad = parseFloat(getComputedStyle(screen).borderRadius) || 0;
+  return {S, vw, vh,
+    origin: `${sr.left - ar.left + sr.width / 2}px ${sr.top - ar.top + sr.height / 2}px`,
+    dx: vw / 2 - (sr.left + sr.width / 2), dy: vh / 2 - (sr.top + sr.height / 2),
+    thumb: `inset(${tr.top - sr.top}px ${sr.right - tr.right}px ${sr.bottom - tr.bottom}px ${tr.left - sr.left}px round ${parseFloat(getComputedStyle(thumbs[i]).borderRadius) || 8}px)`,
+    full: `inset(0px 0px 0px 0px round ${rad}px)`,
+    box: {left:(sr.width - vw / S) / 2, top:(sr.height - vh / S) / 2, width:vw, height:vh, scale:1 / S}};
+}
 function openProject(i){
+  if (busyZoom || zoom.classList.contains('on')) return;
   $('#pjPageTitle').textContent = P[i].title;
   document.documentElement.classList.add('menu-open');
-  zoom.classList.add('on');
-  if (!g || reduce){ g && g.set(zoom, {left:0, top:0, width:'100%', height:'100%', borderRadius:0}); g ? g.set(page, {opacity:1}) : page.style.opacity = 1; $('#pjBack').focus(); return; }
-  g.set(zoom, {...rectOf(), opacity:0}); g.set(page, {opacity:0});
-  g.timeline()
-    .to(device, {scale:.985, y:4, duration:.14, ease:'power2.out'})
-    .to(device, {scale:1, y:0, duration:.3, ease:'power2.out'})
-    .to(zoom, {opacity:1, duration:.12}, '-=.25')
-    .to(zoom, {left:0, top:0, width:innerWidth, height:innerHeight, borderRadius:0, duration:.75, ease:'power3.inOut'}, '-=.15')
-    .to(page, {opacity:1, duration:.4}, '-=.15')
-    .add(() => { g.set(zoom, {width:'100%', height:'100%'}); $('#pjBack').focus(); });
+  if (!g || reduce){ zoom.classList.add('on'); g ? g.set(page, {opacity:1}) : page.style.opacity = 1; $('#pjBack').focus(); return; }
+  busyZoom = true;
+  cam = measure(i); cam.i = i;
+  appIn.innerHTML = page.outerHTML.replace(/ id="[^"]*"/g, '');                    // the same page, drawn small inside the iPad screen
+  g.set(appIn, cam.box);
+  g.set(app, {display:'block', clipPath:cam.thumb});
+  g.set(appIn, {opacity:0});
+  const btn = slides[i].querySelector('.pj-go');
+  g.timeline({onComplete(){
+      g.set(page, {opacity:1}); zoom.classList.add('on'); g.set(zoom, {clearProps:'all'});   // swap to the real page, pixel for pixel
+      g.set(art, {clearProps:'transform,transformOrigin'}); sec.classList.remove('zooming');
+      g.set(app, {display:'none'}); g.set(chrome, {clearProps:'opacity'});
+      busyZoom = false; $('#pjBack').focus({preventScroll:true});
+    }})
+    .to(btn, {scale:.93, duration:.09, ease:'power2.out'})
+    .to(btn, {scale:1, duration:.25, ease:'back.out(3)'})
+    .to(app, {clipPath:cam.full, duration:.55, ease:'expo.out'}, '-=.2')                  // app grows out of the thumbnail
+    .to(appIn, {opacity:1, duration:.3}, '<+.12')
+    .add(() => { sec.classList.add('zooming'); g.set(art, {transformOrigin:cam.origin}); }, '+=.05')
+    .to(art, {scale:cam.S, x:cam.dx, y:cam.dy, duration:.95, ease:'power3.inOut'})        // move in towards the iPad
+    .to(chrome, {opacity:0, duration:.35}, '<+.35');
 }
 function closeProject(){
-  if (!zoom.classList.contains('on')) return;
-  const done = () => { zoom.classList.remove('on'); document.documentElement.classList.remove('menu-open'); g && g.set(zoom, {clearProps:'all'}); screen.querySelector('.pj-slide:not([aria-hidden="true"]) .pj-go').focus({preventScroll:true}); };
-  if (!g || reduce) return done();
-  g.timeline({onComplete:done})
-    .to(page, {opacity:0, duration:.2})
-    .to(zoom, {...rectOf(), duration:.65, ease:'power3.inOut'})
-    .to(zoom, {opacity:0, duration:.15});
+  if (busyZoom || !zoom.classList.contains('on')) return;
+  const unlock = () => { document.documentElement.classList.remove('menu-open'); if (usedKeys) slides[idx].querySelector('.pj-go').focus({preventScroll:true}); };
+  if (!g || reduce || !cam){ zoom.classList.remove('on'); g && g.set(page, {opacity:0}); unlock(); return; }
+  busyZoom = true;
+  cam = Object.assign(measure(cam.i), {i:cam.i});
+  appIn.innerHTML = page.outerHTML.replace(/ id="[^"]*"/g, '');
+  g.set(appIn, {...cam.box, opacity:1});
+  g.set(app, {display:'block', clipPath:cam.full});
+  g.set(chrome, {opacity:0});
+  sec.classList.add('zooming');
+  g.set(art, {transformOrigin:cam.origin, scale:cam.S, x:cam.dx, y:cam.dy});
+  zoom.classList.remove('on'); g.set(page, {opacity:0});                 // hand over to the iPad, pixel for pixel
+  g.timeline({onComplete(){
+      g.set(art, {clearProps:'transform,transformOrigin'}); sec.classList.remove('zooming');
+      g.set(app, {display:'none'}); busyZoom = false; unlock();
+    }})
+    .to(art, {scale:1, x:0, y:0, duration:.9, ease:'power3.inOut'})                       // pull back out
+    .to(chrome, {opacity:1, duration:.35, onComplete:() => g.set(chrome, {clearProps:'opacity'})}, '-=.4')
+    .to(appIn, {opacity:0, duration:.2}, '+=.02')
+    .to(app, {clipPath:cam.thumb, duration:.45, ease:'power3.inOut'}, '<');               // page shrinks back into the thumbnail
 }
 track.addEventListener('click', e => { const b = e.target.closest('.pj-go'); if (b) openProject(+b.dataset.i); });
 $('#pjBack').addEventListener('click', closeProject);
