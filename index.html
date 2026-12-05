@@ -182,9 +182,7 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
   .ab-desc{font-size:15px}
 }
 /* ================= SHOWCASE (iPad held in his hands) ================= */
-.pj{position:relative;background:#fff;overflow:hidden;padding-top:clamp(28px,4.5vh,52px);font-family:"Plus Jakarta Sans",sans-serif;color:#17131c}
-.pj-title{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 clamp(4px,1.2vh,14px);font-weight:800;font-size:clamp(22px,2.1vw,32px);letter-spacing:-.03em}
-.pj-title svg{width:.85em;height:.85em;flex:none}
+.pj{position:relative;z-index:1;background:transparent;overflow:hidden;padding-top:clamp(28px,4.5vh,52px);font-family:"Plus Jakarta Sans",sans-serif;color:#17131c}
 .pj.zooming{overflow:visible;z-index:90}
 .pj.zooming .pj-art{z-index:5}
 /* soft shadow at the bottom so the device feels held above a surface */
@@ -337,7 +335,6 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
   </div>
 </section>
 <section class="pj" id="showcase" aria-label="Showcase">
-  <h2 class="pj-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 L18 18 M18 8 V18 H8" fill="none" stroke="#c02324" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="pjHeading">Showcase</span></h2>
   <div class="pj-art" id="pjArt">
     <div class="pj-device" id="pjDevice">
       <img src="assets/showcase/ipad.webp" alt="" width="2000" height="1008" loading="lazy">
@@ -690,7 +687,6 @@ if (!document.getElementById('hero')) intro();
 /* ===== SHOWCASE ===== */
 {
 const showcaseContent = {        // each value becomes an editable CMS field
-  heading: "Showcase",
   button: "Click Here",
   projects: [
     {title: "Tanishq Box Packaging", description: "Jewellery-inspired chocolate gift box in elegant navy with intricate geometric detailing.", thumb: "assets/showcase/tanishq.webp"},
@@ -710,7 +706,6 @@ track.innerHTML = P.map((p, i) => `<article class="pj-slide" aria-label="${i + 1
   <div class="pj-text"><span class="tz" aria-hidden="true"></span><h3>${esc(p.title)}</h3><p>${esc(p.description)}</p>
   <button class="pj-go" type="button" data-i="${i}"${i ? ' tabindex="-1"' : ''}>${esc(showcaseContent.button)}${arrowIcon}</button></div>
 </article>`).join('');
-$('#pjHeading').textContent = showcaseContent.heading;
 $('#pjDots').innerHTML = P.map(() => '<i></i>').join('');
 const slides = [...track.children], dots = [...$('#pjDots').children];
 
@@ -787,6 +782,21 @@ $('#pjPrev').addEventListener('click', () => show(idx - 1, -1));
 $('#pjNext').addEventListener('click', () => show(idx + 1, 1));
 show(0);
 
+// tuck the Showcase up under About: the Pencil sits a fixed distance below the last visible thing in About
+function tuck(){
+  sec.style.marginTop = '0px';
+  const about = document.getElementById('about'); if (!about || about.offsetParent === null) return;
+  const lis = [...about.querySelectorAll('.ab-col li')].map(e => e.getBoundingClientRect().bottom);
+  const st = about.querySelector('.ab-stage').getBoundingClientRect();
+  const visible = Math.max(...lis, st.top + st.height * .8);         // the character fades out over its last fifth
+  const ar = $('#pjArt').getBoundingClientRect(), pencil = ar.top + ar.height * .045;
+  const want = innerWidth < 760 ? 44 : innerWidth < 1100 ? 60 : 72;
+  sec.style.marginTop = Math.min(0, want - (pencil - visible)) + 'px';
+}
+addEventListener('resize', tuck); addEventListener('site:entered', () => setTimeout(tuck, 60));
+if (document.fonts) document.fonts.ready.then(tuck);
+new ResizeObserver(tuck).observe(document.getElementById('about'));
+
 // swipe / drag on the screen
 let sx = 0, sy = 0, dx = 0, dragging = false, moved = false, w = 1;
 screen.addEventListener('pointerdown', e => {
@@ -828,6 +838,7 @@ addEventListener('keydown', e => {
 // Back plays the same in reverse.
 const zoom = $('#pjZoom'), page = $('#pjPage'), app = $('#pjApp'), appIn = $('#pjAppIn'), art = $('#pjArt');
 const chrome = ['.pj-status', '.pj-homebar', '.pj-glass', '.pj-arrow', '.pj-dots'];
+const frame = ['.pj-hands', '.pj-shadow', '.pj-device > img:first-child'];
 let cam = null, busyZoom = false, usedKeys = false;
 addEventListener('keydown', e => { if (e.key === 'Tab' || e.key === 'Enter' || e.key === ' ') usedKeys = true; });
 addEventListener('pointerdown', () => usedKeys = false);
@@ -850,24 +861,22 @@ function openProject(i){
   if (!g || reduce){ zoom.classList.add('on'); g ? g.set(page, {opacity:1}) : page.style.opacity = 1; $('#pjBack').focus(); return; }
   busyZoom = true;
   cam = measure(i); cam.i = i;
-  appIn.innerHTML = page.outerHTML.replace(/ id="[^"]*"/g, '');                    // the same page, drawn small inside the iPad screen
-  g.set(appIn, cam.box);
+  appIn.innerHTML = '';
   g.set(app, {display:'block', clipPath:cam.thumb});
-  g.set(appIn, {opacity:0});
   const btn = slides[i].querySelector('.pj-go');
   g.timeline({onComplete(){
-      g.set(page, {opacity:1}); zoom.classList.add('on'); g.set(zoom, {clearProps:'all'});   // swap to the real page, pixel for pixel
+      g.set(page, {opacity:0}); zoom.classList.add('on'); g.to(page, {opacity:1, duration:.35}); g.set(zoom, {clearProps:'all'});   // swap to the real page, pixel for pixel
       g.set(art, {clearProps:'transform,transformOrigin'}); sec.classList.remove('zooming');
-      g.set(app, {display:'none'}); g.set(chrome, {clearProps:'opacity'});
+      g.set(app, {display:'none'}); g.set(chrome, {clearProps:'opacity'}); g.set(frame, {clearProps:'opacity'});
       busyZoom = false; $('#pjBack').focus({preventScroll:true});
     }})
     .to(btn, {scale:.93, duration:.09, ease:'power2.out'})
     .to(btn, {scale:1, duration:.25, ease:'back.out(3)'})
     .to(app, {clipPath:cam.full, duration:.55, ease:'expo.out'}, '-=.2')                  // app grows out of the thumbnail
-    .to(appIn, {opacity:1, duration:.3}, '<+.12')
-    .add(() => { sec.classList.add('zooming'); g.set(art, {transformOrigin:cam.origin}); }, '+=.05')
-    .to(art, {scale:cam.S, x:cam.dx, y:cam.dy, duration:.95, ease:'power3.inOut'})        // move in towards the iPad
-    .to(chrome, {opacity:0, duration:.35}, '<+.35');
+    .add(() => { sec.classList.add('zooming'); g.set(art, {transformOrigin:cam.origin}); }, '+=.02')
+    .to(art, {scale:cam.S, x:cam.dx, y:cam.dy, duration:.8, ease:'power3.in'})            // move in towards the iPad
+    .to(chrome, {opacity:0, duration:.25}, '<+.15')
+    .to(frame, {opacity:0, duration:.22, ease:'power1.in'}, '<+.12');                      // hands and frame are gone before the screen fills
 }
 function closeProject(){
   if (busyZoom || !zoom.classList.contains('on')) return;
@@ -875,21 +884,22 @@ function closeProject(){
   if (!g || reduce || !cam){ zoom.classList.remove('on'); g && g.set(page, {opacity:0}); unlock(); return; }
   busyZoom = true;
   cam = Object.assign(measure(cam.i), {i:cam.i});
-  appIn.innerHTML = page.outerHTML.replace(/ id="[^"]*"/g, '');
-  g.set(appIn, {...cam.box, opacity:1});
-  g.set(app, {display:'block', clipPath:cam.full});
-  g.set(chrome, {opacity:0});
-  sec.classList.add('zooming');
-  g.set(art, {transformOrigin:cam.origin, scale:cam.S, x:cam.dx, y:cam.dy});
-  zoom.classList.remove('on'); g.set(page, {opacity:0});                 // hand over to the iPad, pixel for pixel
   g.timeline({onComplete(){
       g.set(art, {clearProps:'transform,transformOrigin'}); sec.classList.remove('zooming');
-      g.set(app, {display:'none'}); busyZoom = false; unlock();
+      g.set(app, {display:'none'}); g.set(frame, {clearProps:'opacity'}); busyZoom = false; unlock();
     }})
-    .to(art, {scale:1, x:0, y:0, duration:.9, ease:'power3.inOut'})                       // pull back out
-    .to(chrome, {opacity:1, duration:.35, onComplete:() => g.set(chrome, {clearProps:'opacity'})}, '-=.4')
-    .to(appIn, {opacity:0, duration:.2}, '+=.02')
-    .to(app, {clipPath:cam.thumb, duration:.45, ease:'power3.inOut'}, '<');               // page shrinks back into the thumbnail
+    .to(page, {opacity:0, duration:.25})                                                  // page text goes first
+    .add(() => {                                                                          // hand over to a blank iPad screen
+      g.set(app, {display:'block', clipPath:cam.full});
+      g.set(chrome, {opacity:0}); g.set(frame, {opacity:0});
+      sec.classList.add('zooming');
+      g.set(art, {transformOrigin:cam.origin, scale:cam.S, x:cam.dx, y:cam.dy});
+      zoom.classList.remove('on');
+    })
+    .to(art, {scale:1, x:0, y:0, duration:.8, ease:'power3.out'})                         // pull back out
+    .to(frame, {opacity:1, duration:.3, ease:'power1.out'}, '<+.42')                      // hands return only as the view pulls out
+    .to(chrome, {opacity:1, duration:.3, onComplete:() => g.set(chrome, {clearProps:'opacity'})}, '-=.35')
+    .to(app, {clipPath:cam.thumb, duration:.45, ease:'power3.inOut'}, '-=.15');               // page shrinks back into the thumbnail
 }
 track.addEventListener('click', e => { const b = e.target.closest('.pj-go'); if (b) openProject(+b.dataset.i); });
 $('#pjBack').addEventListener('click', closeProject);
