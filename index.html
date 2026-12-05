@@ -203,8 +203,9 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
 .pj-status svg{height:max(7px,.85cqw);width:auto}
 /* battery with the percentage inside, rounded like iPadOS */
 .pj-batt{display:inline-flex;align-items:center;gap:max(1px,.12cqw)}
-.pj-batt b{display:grid;place-items:center;min-width:max(17px,2.05cqw);height:max(9px,1.05cqw);padding:0 .25em;border-radius:max(3px,.36cqw);background:#17131c;color:#fff;font:700 max(6px,.68cqw)/1 "Plus Jakarta Sans",sans-serif;letter-spacing:-.02em}
+.pj-batt b{display:grid;place-items:center;min-width:max(17px,2.05cqw);height:max(9px,1.05cqw);padding:0 .25em;border-radius:max(3px,.36cqw);background:linear-gradient(90deg,var(--bc,#17131c) var(--lvl,100%),rgba(23,19,28,.38) var(--lvl,100%));color:#fff;font:700 max(6px,.68cqw)/1 "Plus Jakarta Sans",sans-serif;letter-spacing:-.02em}
 .pj-batt b span{display:block;line-height:1;transform:translateY(var(--dy,0))}
+.pj-batt.low{--bc:#e5352b}
 .pj-batt i{width:max(1.5px,.17cqw);height:max(3.5px,.4cqw);border-radius:0 9px 9px 0;background:#17131c;opacity:.45}
 .pj-homebar{position:absolute;left:50%;bottom:.65cqw;z-index:5;width:9.5cqw;height:max(3px,.38cqw);margin-left:-4.75cqw;border-radius:9px;background:#17131c;opacity:.85;pointer-events:none}
 .pj-glass{position:absolute;inset:0;z-index:6;pointer-events:none;background:linear-gradient(118deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.22) 42%,rgba(255,255,255,0) 52%,rgba(255,255,255,0) 64%,rgba(255,255,255,.1) 70%,rgba(255,255,255,0) 76%);mix-blend-mode:screen}
@@ -698,6 +699,19 @@ function centreBatt(){
   const inkMid = baseline - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
   el.style.setProperty('--dy', (fs / 2 - inkMid).toFixed(2) + 'px');
 }
+// battery: starts at a believable level and slowly drains while the visitor stays (same on every device)
+const batt = $('.pj-batt');
+let level;
+try { level = +sessionStorage.getItem('pjBatt'); } catch(_){}
+if (!(level > 0)) level = 70 + Math.floor(Math.random() * 26);
+function drawBatt(){
+  $('#pjBatt').textContent = level;
+  batt.style.setProperty('--lvl', level + '%');
+  batt.classList.toggle('low', level < 20);
+  try { sessionStorage.setItem('pjBatt', level); } catch(_){}
+}
+drawBatt();
+setInterval(() => { if (level > 1){ level--; drawBatt(); } }, 120000);
 centreBatt(); if (document.fonts) document.fonts.ready.then(centreBatt);
 addEventListener('resize', centreBatt);
 
