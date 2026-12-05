@@ -86,7 +86,7 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
 
 /* ================= ABOUT ================= */
 .ab{--red:#c02324;--ink:#17131c;--mute:#625d6b;position:relative;background:#fff;color:var(--ink);font-family:"Plus Jakarta Sans",sans-serif;min-height:max(100svh,720px);display:flex;flex-direction:column;justify-content:center;padding-top:clamp(96px,12vh,128px);overflow:hidden}
-.ab-head{position:relative;z-index:6;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 20px}
+.ab-head{position:relative;z-index:6;flex:none;display:flex;justify-content:flex-start;flex-direction:column;align-items:center;text-align:center;padding:0 20px}
 /* selection box, like an object selected in Illustrator */
 .ab-box{position:relative;margin-bottom:clamp(26px,4vh,44px)}
 .ab-box.is-name{padding:.22em .42em .26em;font-size:var(--fs,clamp(32px,4.4vw,68px))}
@@ -409,7 +409,6 @@ let introDone = false;
 const sizeStage = () => {
   const w = stageEl.clientWidth, side = innerWidth > 1100;   // on desktop the lists sit beside the cards
   const head = $('.ab-head');
-  if (introDone) head.style.minHeight = '';
   let u;
   if (side){
     const cs = getComputedStyle(ab);
@@ -460,6 +459,8 @@ addEventListener('resize', () => { if (ab.classList.contains('played') && g && !
 let played = false;
 if (document.fonts) document.fonts.ready.then(sizeStage);
 function intro(){
+  // wait for the font, so every size below is measured with the real text
+  if (document.fonts && document.fonts.status !== 'loaded'){ document.fonts.ready.then(intro); return; }
   if (played) return; played = true;
   nav.classList.add('on'); setActive(current);
   ab.classList.add('played');
@@ -468,11 +469,13 @@ function intro(){
   g.set(sq, {strokeDasharray: len, strokeDashoffset: len});
   // measure the open description box, then start with the name
   const openW = box.offsetWidth, openH = box.offsetHeight;
-  const headEl = $('.ab-head'); headEl.style.minHeight = headEl.offsetHeight + 'px';
+  const headEl = $('.ab-head'), descHeadH = headEl.offsetHeight;
   box.classList.replace('is-desc', 'is-name');
   const nameFs = parseFloat(getComputedStyle(box).fontSize);
   const fitFs = Math.min(nameFs * 1.25, nameFs * (innerWidth - 40) / box.offsetWidth);
   g.set(box, {'--fs': fitFs + 'px'});
+  // lock the space above the character so it never moves while the box changes
+  headEl.style.height = Math.max(descHeadH, headEl.offsetHeight) + 'px';
   const follow = () => g.set(cursor, cursorAtCorner());
   const rest = () => cursorAtCorner(14, 14);
   const tl = g.timeline({defaults:{ease:'power3.out'}, delay:.35});
@@ -488,6 +491,7 @@ function intro(){
     .to(cursor, {scale:.82, duration:.12})
     .add(() => {                     // freeze the box at its size so it can be resized smoothly
       nW = box.offsetWidth; nH = box.offsetHeight;
+      g.set(nm, {width: nm.offsetWidth});          // keep the same line breaks while it shrinks
       box.classList.add('sizing');
       g.set(box, {width:nW, height:nH});
     })
@@ -501,7 +505,7 @@ function intro(){
     })
     .to(box, {width:openW, height:openH, duration:.95, ease:'power2.out', onUpdate:follow})
     .to('#abDesc .dw', {opacity:1, y:0, duration:.4, stagger:.006}, '-=.75')
-    .add(() => { box.classList.remove('sizing'); g.set(box, {clearProps:'width,height'}); introDone = true; })
+    .add(() => { box.classList.remove('sizing'); g.set(box, {clearProps:'width,height'}); introDone = true; headEl.style.height = ''; g.set(nm, {clearProps:'width'}); })
     .to(cursor, {scale:1, duration:.15})
     .to(cursor, {x:() => rest().x, y:() => rest().y, duration:.4, ease:'power2.out'})
     .to(cursor, {opacity:() => innerWidth < 560 ? 0 : 1, duration:.3}, '<')
