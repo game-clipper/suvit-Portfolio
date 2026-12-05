@@ -631,9 +631,9 @@ if (!document.getElementById('hero')) intro();
 const showcaseContent = {        // each value becomes an editable CMS field
   button: "Click Here",
   projects: [
-    {title: "Project 01", description: "A short line about this project goes here.", thumb: ""},
-    {title: "Project 02", description: "A short line about this project goes here.", thumb: ""},
-    {title: "Project 03", description: "A short line about this project goes here.", thumb: ""}
+    {title: "Tanishq Box Packaging", description: "Elegant navy jewellery packaging with intricate borders for a festive luxury experience.", thumb: "assets/showcase/tanishq.webp"},
+    {title: "Creme Cocoa Packaging", description: "Elegant chocolate packaging with intricate mandala patterns and rich colours.", thumb: "assets/showcase/cremecocoa.webp"},
+    {title: "Puffkins Makhana Packaging", description: "Vibrant, flavour-coded makhana packaging with bold type and Indian-inspired patterns.", thumb: "assets/showcase/puffkins.webp"}
   ]
 };
 const $ = s => document.querySelector(s);
@@ -644,7 +644,7 @@ const sec = $('#showcase'), screen = $('#pjScreen'), track = $('#pjTrack'), devi
 const arrowIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 track.innerHTML = P.map((p, i) => `<article class="pj-slide" aria-label="${i + 1} of ${N}"${i ? ' aria-hidden="true"' : ''}>
-  <div class="pj-thumb">${p.thumb ? `<img src="${esc(p.thumb)}" alt="${esc(p.title)}">` : `<div class="pj-ph c${i % 3}">${String(i + 1).padStart(2, '0')}</div>`}</div>
+  <div class="pj-thumb">${p.thumb ? `<img src="${esc(p.thumb)}" alt="${esc(p.title)}" loading="lazy" draggable="false">` : `<div class="pj-ph c${i % 3}">${String(i + 1).padStart(2, '0')}</div>`}</div>
   <div class="pj-text"><h3>${esc(p.title)}</h3><p>${esc(p.description)}</p>
   <button class="pj-go" type="button" data-i="${i}"${i ? ' tabindex="-1"' : ''}>${esc(showcaseContent.button)}${arrowIcon}</button></div>
 </article>`).join('');
