@@ -85,7 +85,7 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
 }
 
 /* ================= ABOUT ================= */
-.ab{--red:#c02324;--ink:#17131c;--mute:#625d6b;position:relative;background:#fff;color:var(--ink);font-family:"Plus Jakarta Sans",sans-serif;min-height:max(100svh,720px);display:flex;flex-direction:column;padding-top:clamp(96px,12vh,128px);overflow:hidden}
+.ab{--red:#c02324;--ink:#17131c;--mute:#625d6b;position:relative;background:#fff;color:var(--ink);font-family:"Plus Jakarta Sans",sans-serif;min-height:max(100svh,720px);display:flex;flex-direction:column;justify-content:center;padding-top:clamp(96px,12vh,128px);overflow:hidden}
 .ab-head{position:relative;z-index:6;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 20px}
 /* selection box, like an object selected in Illustrator */
 .ab-box{position:relative;margin-bottom:clamp(26px,4vh,44px)}
@@ -114,7 +114,7 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
 /* stage: character, icon cards, dashed pockets (sizes follow the stage height) */
 .ab-stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:30%;z-index:5;pointer-events:none;background:linear-gradient(rgba(255,255,255,0),#fff 80%)}
 .ab-scene{position:absolute;left:0;right:0;bottom:0;height:calc(var(--u) * 100)}
-.ab-stage{position:relative;overflow:hidden;flex:1;min-height:420px;--u:5px;margin-top:clamp(10px,2vh,24px)}
+.ab-stage{position:relative;overflow:hidden;flex:none;--u:5px;margin-top:clamp(10px,2vh,24px)}
 .ab-char{position:absolute;left:50%;top:calc(var(--u) * 2);width:calc(calc(var(--u) * 165) * 535 / 1644);height:calc(var(--u) * 98);margin-left:calc(calc(var(--u) * 165) * -535 / 1644 / 2);overflow:hidden;z-index:4}
 .ab-char img{width:100%;height:auto;max-width:none}
 .ab-pocket{position:absolute;top:calc(var(--u) * 50);width:calc(var(--u) * 36);height:calc(var(--u) * 56);z-index:3;border-radius:calc(var(--u) * 5);background:linear-gradient(#f6f6f8,#ececf0);box-shadow:0 calc(var(--u) * 2) calc(var(--u) * 5) calc(var(--u) * -2) rgba(23,19,28,.18),inset 0 1px 0 #fff}
@@ -131,7 +131,7 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
 
 /* experience (left) and education (right) */
 .ab-bgs{display:contents}
-.ab-col{position:absolute;bottom:clamp(20px,5vh,56px);z-index:6;width:min(29vw,400px)}
+.ab-col{position:absolute;bottom:calc(var(--bgap,0px) + clamp(20px,5vh,56px));z-index:6;width:min(29vw,400px)}
 .ab-col.l{left:clamp(16px,3.2vw,56px)}
 .ab-col.r{right:clamp(16px,3.2vw,56px)}
 .ab-col h3{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-weight:800;font-size:clamp(18px,1.5vw,22px);letter-spacing:-.02em}
@@ -405,12 +405,26 @@ $('#abEdu').innerHTML = list(aboutContent.educationTitle, aboutContent.education
 
 // ---- stage unit: 1% of the stage height (sizes of character, cards and pockets follow it) ----
 const stageEl = $('#abStage');
+let introDone = false;
 const sizeStage = () => {
-  const w = stageEl.clientWidth, side = innerWidth > 1100;          // on desktop the lists sit beside the cards
-  const u = side ? Math.min(stageEl.clientHeight / 100, w / 345) : Math.min(w / 120, 6.2);
-  if (Math.abs((parseFloat(stageEl.style.getPropertyValue('--u')) || 0) - u) > .01) stageEl.style.setProperty('--u', u + 'px');
+  const w = stageEl.clientWidth, side = innerWidth > 1100;   // on desktop the lists sit beside the cards
+  const head = $('.ab-head');
+  if (introDone) head.style.minHeight = '';
+  let u;
+  if (side){
+    const cs = getComputedStyle(ab);
+    const avail = Math.max(innerHeight, 720) - parseFloat(cs.paddingTop) - head.offsetHeight - parseFloat(getComputedStyle(stageEl).marginTop) - 8;
+    u = Math.max(3, Math.min(avail / 100, w / 345));
+    stageEl.style.height = u * 100 + 'px';
+  } else {
+    u = Math.min(w / 120, 6.2);
+    stageEl.style.height = '';
+  }
+  stageEl.style.setProperty('--u', u + 'px');
+  // the lists line up with the bottom of the character, wherever it ends up
+  requestAnimationFrame(() => ab.style.setProperty('--bgap', Math.max(0, ab.getBoundingClientRect().bottom - stageEl.getBoundingClientRect().bottom) + 'px'));
 };
-sizeStage(); new ResizeObserver(sizeStage).observe(stageEl);
+sizeStage(); addEventListener('resize', sizeStage);
 
 // ---- nav ----
 const nav = $('#nav'), pill = $('#navPill'), links = $$('#navLinks a');
@@ -444,6 +458,7 @@ addEventListener('resize', () => { if (ab.classList.contains('played') && g && !
 
 // ---- intro (runs once, right after ENTER) ----
 let played = false;
+if (document.fonts) document.fonts.ready.then(sizeStage);
 function intro(){
   if (played) return; played = true;
   nav.classList.add('on'); setActive(current);
@@ -453,6 +468,7 @@ function intro(){
   g.set(sq, {strokeDasharray: len, strokeDashoffset: len});
   // measure the open description box, then start with the name
   const openW = box.offsetWidth, openH = box.offsetHeight;
+  const headEl = $('.ab-head'); headEl.style.minHeight = headEl.offsetHeight + 'px';
   box.classList.replace('is-desc', 'is-name');
   const nameFs = parseFloat(getComputedStyle(box).fontSize);
   const fitFs = Math.min(nameFs * 1.25, nameFs * (innerWidth - 40) / box.offsetWidth);
@@ -485,7 +501,7 @@ function intro(){
     })
     .to(box, {width:openW, height:openH, duration:.95, ease:'power2.out', onUpdate:follow})
     .to('#abDesc .dw', {opacity:1, y:0, duration:.4, stagger:.006}, '-=.75')
-    .add(() => { box.classList.remove('sizing'); g.set(box, {clearProps:'width,height'}); })
+    .add(() => { box.classList.remove('sizing'); g.set(box, {clearProps:'width,height'}); introDone = true; })
     .to(cursor, {scale:1, duration:.15})
     .to(cursor, {x:() => rest().x, y:() => rest().y, duration:.4, ease:'power2.out'})
     .to(cursor, {opacity:() => innerWidth < 560 ? 0 : 1, duration:.3}, '<')
