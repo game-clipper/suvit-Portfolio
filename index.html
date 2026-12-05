@@ -101,9 +101,9 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
 .ab-desc .dw{display:inline-block}
 
 /* stage: character, icon cards, dashed pockets (sizes follow the stage height) */
-.ab-stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22%;z-index:5;pointer-events:none;background:linear-gradient(rgba(255,255,255,0),#fff 85%)}
+.ab-stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:30%;z-index:5;pointer-events:none;background:linear-gradient(rgba(255,255,255,0),#fff 80%)}
 .ab-stage{position:relative;overflow:hidden;flex:1;min-height:420px;--u:5px;margin-top:clamp(10px,2vh,24px)}
-.ab-char{position:absolute;left:50%;top:calc(var(--u) * 2);width:calc(calc(var(--u) * 165) * 535 / 1644);height:calc(var(--u) * 98);margin-left:calc(calc(var(--u) * 165) * -535 / 1644 / 2);overflow:hidden;z-index:4;-webkit-mask-image:linear-gradient(#000 70%,transparent 99%);mask-image:linear-gradient(#000 70%,transparent 99%)}
+.ab-char{position:absolute;left:50%;top:calc(var(--u) * 2);width:calc(calc(var(--u) * 165) * 535 / 1644);height:calc(var(--u) * 98);margin-left:calc(calc(var(--u) * 165) * -535 / 1644 / 2);overflow:hidden;z-index:4}
 .ab-char img{width:100%;height:auto;max-width:none}
 .ab-pocket{position:absolute;top:calc(var(--u) * 50);width:calc(var(--u) * 36);height:calc(var(--u) * 56);z-index:3;border-radius:calc(var(--u) * 5);background:linear-gradient(#f6f6f8,#ececf0);box-shadow:0 calc(var(--u) * 2) calc(var(--u) * 5) calc(var(--u) * -2) rgba(23,19,28,.18),inset 0 1px 0 #fff}
 .ab-pocket::before{content:"";position:absolute;inset:calc(var(--u) * 2.4);border:2px dashed #cdccd4;border-radius:calc(var(--u) * 3.4)}
@@ -112,13 +112,13 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
 .ab-slot{position:absolute;left:calc(50% + var(--x) * var(--k,1) - calc(var(--u) * 12.5));top:var(--y);width:calc(var(--u) * 25);aspect-ratio:1;z-index:2;rotate:var(--r)}
 .ab-card{width:100%;height:100%;border-radius:calc(var(--u) * 4.6);background:#fff;display:grid;place-items:center;box-shadow:0 calc(var(--u) * 2.4) calc(var(--u) * 5) calc(var(--u) * -2) rgba(23,19,28,.28),0 0 0 1px rgba(23,19,28,.04);transition:transform .45s cubic-bezier(.3,1.6,.5,1),box-shadow .45s;cursor:default}
 .ab-card img{width:60%;height:auto;border-radius:22%}
-.ab-slot:hover .ab-card{transform:translateY(calc(var(--u) * -3)) rotate(calc(var(--r) * -1)) scale(1.08);box-shadow:0 calc(var(--u) * 4) calc(var(--u) * 7) calc(var(--u) * -2) rgba(23,19,28,.32),0 0 0 1px rgba(23,19,28,.04)}
-.ab-slot:hover{z-index:5}
+.ab-slot:hover .ab-card{transform:translateY(calc(var(--u) * -2.5)) scale(1.04);box-shadow:0 calc(var(--u) * 4) calc(var(--u) * 7) calc(var(--u) * -2) rgba(23,19,28,.32),0 0 0 1px rgba(23,19,28,.04)}
 .ab-skills{position:absolute;left:calc(50% - calc(var(--u) * 74));top:calc(var(--u) * 8);z-index:5;display:flex;align-items:flex-start;gap:6px;font-weight:500;font-size:clamp(18px,calc(var(--u) * 4.2),26px);line-height:1.15;color:var(--ink)}
 .ab-skills svg{width:clamp(54px,calc(var(--u) * 13),86px);height:auto;margin-top:.9em;overflow:visible}
 .ab-skills path{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* experience (left) and education (right) */
+.ab-bgs{display:contents}
 .ab-col{position:absolute;bottom:clamp(20px,5vh,56px);z-index:6;width:min(29vw,400px)}
 .ab-col.l{left:clamp(16px,3.2vw,56px)}
 .ab-col.r{right:clamp(16px,3.2vw,56px)}
@@ -138,12 +138,13 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
   .ab{min-height:0;padding-bottom:40px}
   .ab-stage{flex:none;height:clamp(380px,78vw,620px);min-height:0}
   .ab-skills{left:max(16px,calc(50% - var(--u) * 62));right:auto;top:calc(var(--u) * 1);font-size:clamp(15px,calc(var(--u) * 4.4),22px)}
-  .ab-col{position:relative;left:auto!important;right:auto!important;bottom:auto;width:auto;max-width:620px;margin:28px auto 0;padding:0 24px}
+  .ab-bgs{display:grid;grid-template-columns:1fr 1fr;gap:28px 48px;width:100%;max-width:860px;margin:32px auto 0;padding:0 32px}
+  .ab-col{position:relative;left:auto!important;right:auto!important;bottom:auto;width:auto;margin:0;padding:0}
 }
 @media (max-width:560px){
   .ab-stage{--k:.8}
   .ab-box{white-space:normal;max-width:calc(100vw - 32px)}
-  .ab-col{margin:28px 0 0;padding:0 24px}
+  .ab-bgs{grid-template-columns:1fr;padding:0 24px;gap:32px}
   .ab-skills{right:auto;left:16px;top:0;flex-direction:column;gap:0}
   .ab-skills svg{margin:2px 0 0 30px;width:50px}
   .ab-desc{font-size:15px}
@@ -207,8 +208,10 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
     <div class="ab-char" id="abChar"><img src="assets/about/character.webp" alt="Illustrated Suvit holding a tablet and stylus" width="535" height="1644"></div>
   </div>
 
-  <div class="ab-col l" id="abExp"></div>
-  <div class="ab-col r" id="abEdu"></div>
+  <div class="ab-bgs">
+    <div class="ab-col l" id="abExp"></div>
+    <div class="ab-col r" id="abEdu"></div>
+  </div>
 </section>
 
 </main>
