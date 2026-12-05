@@ -204,6 +204,7 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
 /* battery with the percentage inside, rounded like iPadOS */
 .pj-batt{display:inline-flex;align-items:center;gap:max(1px,.12cqw)}
 .pj-batt b{display:grid;place-items:center;min-width:max(17px,2.05cqw);height:max(9px,1.05cqw);padding:0 .25em;border-radius:max(3px,.36cqw);background:#17131c;color:#fff;font:700 max(6px,.68cqw)/1 "Plus Jakarta Sans",sans-serif;letter-spacing:-.02em}
+.pj-batt b span{display:block;line-height:1;transform:translateY(var(--dy,0))}
 .pj-batt i{width:max(1.5px,.17cqw);height:max(3.5px,.4cqw);border-radius:0 9px 9px 0;background:#17131c;opacity:.45}
 .pj-homebar{position:absolute;left:50%;bottom:.65cqw;z-index:5;width:9.5cqw;height:max(3px,.38cqw);margin-left:-4.75cqw;border-radius:9px;background:#17131c;opacity:.85;pointer-events:none}
 .pj-glass{position:absolute;inset:0;z-index:6;pointer-events:none;background:linear-gradient(118deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.22) 42%,rgba(255,255,255,0) 52%,rgba(255,255,255,0) 64%,rgba(255,255,255,.1) 70%,rgba(255,255,255,0) 76%);mix-blend-mode:screen}
@@ -328,7 +329,7 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
           <div class="l"><span id="pjTime">9:41</span><span id="pjDate">Sat 5 Dec</span></div>
           <div class="r">
             <svg viewBox="0 0 18 13"><path d="M9 12.2 11.4 9.4a3.4 3.4 0 0 0-4.8 0Z M4.2 7 5.9 8.8a4.4 4.4 0 0 1 6.2 0L13.8 7a6.9 6.9 0 0 0-9.6 0Z M1 3.8 2.7 5.6a8.9 8.9 0 0 1 12.6 0L17 3.8a11.4 11.4 0 0 0-16 0Z" fill="currentColor"/></svg>
-            <span class="pj-batt"><b id="pjBatt">100</b><i></i></span>
+            <span class="pj-batt"><b><span id="pjBatt">100</span></b><i></i></span>
           </div>
         </div>
         <div class="pj-homebar" aria-hidden="true"></div>
@@ -685,6 +686,20 @@ function clock(){
   $('#pjDate').textContent = d.toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short'}).replace(',', '');
 }
 clock(); setInterval(clock, 20000);
+// centre the battery digits by their actual ink, not the font box (digits sit high in most fonts)
+function centreBatt(){
+  const el = $('#pjBatt'), cs = getComputedStyle(el), fs = parseFloat(cs.fontSize);
+  const c = document.createElement('canvas').getContext('2d');
+  c.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
+  const m = c.measureText(el.textContent);
+  if (!m.fontBoundingBoxAscent) return;
+  const A = m.fontBoundingBoxAscent, D = m.fontBoundingBoxDescent;
+  const baseline = (fs - (A + D)) / 2 + A;                       // where the baseline sits in a line-height:1 box
+  const inkMid = baseline - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+  el.style.setProperty('--dy', (fs / 2 - inkMid).toFixed(2) + 'px');
+}
+centreBatt(); if (document.fonts) document.fonts.ready.then(centreBatt);
+addEventListener('resize', centreBatt);
 
 // depth while swiping: the thumbnail travels a little faster than the text
 const texts = slides.map(s => s.querySelector('.pj-text')), thumbs = slides.map(s => s.querySelector('.pj-thumb'));
