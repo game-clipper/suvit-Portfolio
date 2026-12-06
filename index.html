@@ -876,7 +876,7 @@ function openProject(i){
   busyZoom = true;
   cam = measure(i); cam.i = i;
   appIn.innerHTML = '';
-  g.set(app, {display:'block', ...cam.thumb});
+  g.set(app, {display:'block', opacity:1, ...cam.thumb});
   const btn = slides[i].querySelector('.pj-go');
   g.timeline({onComplete(){
       g.set(page, {opacity:0}); zoom.classList.add('on'); document.documentElement.classList.add('menu-open'); g.to(page, {opacity:1, duration:.35}); g.set(zoom, {clearProps:'all'});   // swap to the real page, pixel for pixel
@@ -899,7 +899,7 @@ function closeProject(){
   busyZoom = true;
   g.timeline({onComplete(){
       g.set(art, {clearProps:'transform,transformOrigin'}); sec.classList.remove('zooming');
-      g.set(app, {display:'none'}); g.set(chrome, {clearProps:'opacity'});
+      g.set(app, {display:'none', opacity:1}); g.set(chrome, {clearProps:'opacity'});
       busyZoom = false; unlock();
     }})
     .to(page, {opacity:0, duration:.18, ease:'power1.out'})                              // page text goes first
