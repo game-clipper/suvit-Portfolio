@@ -239,6 +239,8 @@ html.zoom-active .nav::before{-webkit-backdrop-filter:none;backdrop-filter:none}
 .pj-arrow svg{width:46%;height:46%}
 .pj-arrow.prev{left:1cqw}.pj-arrow.next{right:1cqw}
 .pj-arrow[disabled]{opacity:0;pointer-events:none}
+/* touch tablets swipe, like phones: no arrows */
+@media (hover:none) and (pointer:coarse){.pj-arrow{display:none}}
 .pj-dots{position:absolute;left:50%;bottom:2.2cqw;z-index:4;display:flex;gap:.6cqw;transform:translateX(-50%)}
 .pj-dots i{width:.55cqw;height:.55cqw;min-width:5px;min-height:5px;border-radius:9px;background:#d6d3db;transition:width .35s,background .35s}
 .pj-dots i.on{width:1.7cqw;min-width:14px;background:#c02324}
@@ -885,27 +887,32 @@ function openProject(i){
 }
 function closeProject(){
   if (busyZoom || !zoom.classList.contains('on')) return;
-  const unlock = () => { document.documentElement.classList.remove('menu-open', 'zoom-active'); if (usedKeys) slides[idx].querySelector('.pj-go').focus({preventScroll:true}); };
+  const root = document.documentElement;
+  const unlock = () => { root.classList.remove('menu-open', 'zoom-active'); if (usedKeys) slides[idx].querySelector('.pj-go').focus({preventScroll:true}); };
   if (!g || reduce || !cam){ zoom.classList.remove('on'); g && g.set(page, {opacity:0}); unlock(); return; }
   busyZoom = true;
+  // the iPad and hands stay where they are; only the page moves (one fixed layer, transforms only)
+  root.classList.remove('menu-open');                  // unlock now: the page still covers the screen
+  g.set([device, art], {clearProps:'transform'});
+  g.set(frame, {clearProps:'opacity'}); g.set(chrome, {opacity:0});
+  const sr = screen.getBoundingClientRect(), rad = parseFloat(getComputedStyle(screen).borderRadius) || 12;
+  const sx = sr.width / innerWidth, sy = sr.height / innerHeight;
+  const tr = thumbs[cam.i].getBoundingClientRect();
+  g.set(zoom, {transformOrigin:'0 0', x:0, y:0, scaleX:1, scaleY:1, borderRadius:0});
   g.timeline({onComplete(){
-      g.set(art, {clearProps:'transform,transformOrigin'}); sec.classList.remove('zooming');
-      g.set(app, {display:'none'}); g.set(frame, {clearProps:'opacity'}); busyZoom = false; unlock();
+      g.set(app, {display:'none'}); g.set(zoom, {clearProps:'all'}); g.set(chrome, {clearProps:'opacity'});
+      busyZoom = false; unlock();
     }})
-    .to(page, {opacity:0, duration:.25})                                                  // page text goes first
-    .add(() => {                                                                          // hand over to a blank iPad screen
-      document.documentElement.classList.remove('menu-open');   // unlock while the page still covers the screen
-      cam = Object.assign(measure(cam.i), {i:cam.i});
-      g.set(app, {display:'block', ...cam.full});
-      g.set(chrome, {opacity:0}); g.set(frame, {opacity:0});
-      sec.classList.add('zooming');
-      g.set(art, {transformOrigin:cam.origin, scale:cam.S, x:cam.dx, y:cam.dy});
-      zoom.classList.remove('on');
+    .to(page, {opacity:0, duration:.18, ease:'power1.out'})
+    .to(zoom, {x:sr.left, y:sr.top, scaleX:sx, scaleY:sy, borderRadius:rad / Math.min(sx, sy), duration:.55, ease:'power3.inOut', force3D:true}, '-=.05')   // page shrinks into the iPad screen
+    .add(() => {                                                        // hand over to the card inside the iPad (now under the thumbs)
+      g.set(app, {display:'block', x:0, y:0, scaleX:1, scaleY:1});
+      zoom.classList.remove('on'); g.set(zoom, {clearProps:'all'});
     })
-    .to(art, {scale:1, x:0, y:0, duration:.75, ease:'power3.out', force3D:true})                         // pull back out
-    .to(frame, {opacity:1, duration:.3, ease:'power1.out'}, '<+.42')                      // hands return only as the view pulls out
-    .to(chrome, {opacity:1, duration:.3, onComplete:() => g.set(chrome, {clearProps:'opacity'})}, '-=.35')
-    .to(app, {...cam.thumb, duration:.45, ease:'power3.inOut', force3D:true}, '-=.15');               // page shrinks back into the thumbnail
+    .to(chrome, {opacity:1, duration:.3}, '<')
+    .to(app, {x:tr.left - sr.left, y:tr.top - sr.top, scaleX:tr.width / sr.width, scaleY:tr.height / sr.height, duration:.42, ease:'power3.inOut', force3D:true}, '<')  // then into the thumbnail
+    .to(app, {opacity:0, duration:.12}, '-=.1')
+    .set(app, {opacity:1});
 }
 track.addEventListener('click', e => { const b = e.target.closest('.pj-go'); if (b) openProject(+b.dataset.i); });
 $('#pjBack').addEventListener('click', closeProject);
