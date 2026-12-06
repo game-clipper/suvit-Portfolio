@@ -852,7 +852,7 @@ addEventListener('pointerdown', () => usedKeys = false);
 function measure(i){
   g.set(device, {rotation:0, x:0, y:0, scale:1});
   const sr = screen.getBoundingClientRect(), ar = art.getBoundingClientRect(), tr = thumbs[i].getBoundingClientRect();
-  const vw = innerWidth, vh = innerHeight, S = Math.max(vw / sr.width, vh / sr.height) * 1.002;
+  const vw = innerWidth, vh = innerHeight, S = Math.max(vw / (sr.width * .72), vh / sr.height) * 1.01;   // thumbs end up outside the window
   const rad = parseFloat(getComputedStyle(screen).borderRadius) || 0;
   return {S, vw, vh,
     origin: `${sr.left - ar.left + sr.width / 2}px ${sr.top - ar.top + sr.height / 2}px`,
@@ -874,16 +874,15 @@ function openProject(i){
   g.timeline({onComplete(){
       g.set(page, {opacity:0}); zoom.classList.add('on'); document.documentElement.classList.add('menu-open'); g.to(page, {opacity:1, duration:.35}); g.set(zoom, {clearProps:'all'});   // swap to the real page, pixel for pixel
       g.set(art, {clearProps:'transform,transformOrigin'}); sec.classList.remove('zooming');
-      g.set(app, {display:'none'}); g.set(chrome, {clearProps:'opacity'}); g.set(frame, {clearProps:'opacity'});
+      g.set(app, {display:'none'}); g.set(chrome, {clearProps:'opacity'});
       busyZoom = false; $('#pjBack').focus({preventScroll:true});
     }})
     .to(btn, {scale:.93, duration:.09, ease:'power2.out'})
-    .to(btn, {scale:1, duration:.25, ease:'back.out(3)'})
-    .to(app, {...cam.full, duration:.5, ease:'expo.out', force3D:true}, '-=.2')                  // app grows out of the thumbnail
-    .add(() => { sec.classList.add('zooming'); g.set(art, {transformOrigin:cam.origin}); }, '+=.02')
-    .to(art, {scale:cam.S, x:cam.dx, y:cam.dy, duration:.75, ease:'power3.in', force3D:true})            // move in towards the iPad
-    .to(chrome, {opacity:0, duration:.25}, '<+.15')
-    .to(frame, {opacity:0, duration:.22, ease:'power1.in'}, '<+.12');                      // hands and frame are gone before the screen fills
+    .to(btn, {scale:1, duration:.22, ease:'back.out(3)'})
+    .to(app, {...cam.full, duration:.42, ease:'power3.out', force3D:true}, '-=.16')      // white screen grows out of the thumbnail
+    .add(() => { sec.classList.add('zooming'); g.set(art, {transformOrigin:cam.origin}); }, '-=.24')
+    .to(art, {scale:cam.S, x:cam.dx, y:cam.dy, duration:.8, ease:'power2.inOut', force3D:true}, '<')   // and the view moves in at the same time
+    .to(chrome, {opacity:0, duration:.25}, '<+.1');
 }
 function closeProject(){
   if (busyZoom || !zoom.classList.contains('on')) return;
@@ -891,28 +890,25 @@ function closeProject(){
   const unlock = () => { root.classList.remove('menu-open', 'zoom-active'); if (usedKeys) slides[idx].querySelector('.pj-go').focus({preventScroll:true}); };
   if (!g || reduce || !cam){ zoom.classList.remove('on'); g && g.set(page, {opacity:0}); unlock(); return; }
   busyZoom = true;
-  // the iPad and hands stay where they are; only the page moves (one fixed layer, transforms only)
-  root.classList.remove('menu-open');                  // unlock now: the page still covers the screen
-  g.set([device, art], {clearProps:'transform'});
-  g.set(frame, {clearProps:'opacity'}); g.set(chrome, {opacity:0});
-  const sr = screen.getBoundingClientRect(), rad = parseFloat(getComputedStyle(screen).borderRadius) || 12;
-  const sx = sr.width / innerWidth, sy = sr.height / innerHeight;
-  const tr = thumbs[cam.i].getBoundingClientRect();
-  g.set(zoom, {transformOrigin:'0 0', x:0, y:0, scaleX:1, scaleY:1, borderRadius:0});
   g.timeline({onComplete(){
-      g.set(app, {display:'none'}); g.set(zoom, {clearProps:'all'}); g.set(chrome, {clearProps:'opacity'});
+      g.set(art, {clearProps:'transform,transformOrigin'}); sec.classList.remove('zooming');
+      g.set(app, {display:'none'}); g.set(chrome, {clearProps:'opacity'});
       busyZoom = false; unlock();
     }})
-    .to(page, {opacity:0, duration:.18, ease:'power1.out'})
-    .to(zoom, {x:sr.left, y:sr.top, scaleX:sx, scaleY:sy, borderRadius:rad / Math.min(sx, sy), duration:.55, ease:'power3.inOut', force3D:true}, '-=.05')   // page shrinks into the iPad screen
-    .add(() => {                                                        // hand over to the card inside the iPad (now under the thumbs)
-      g.set(app, {display:'block', x:0, y:0, scaleX:1, scaleY:1});
-      zoom.classList.remove('on'); g.set(zoom, {clearProps:'all'});
+    .to(page, {opacity:0, duration:.18, ease:'power1.out'})                              // page text goes first
+    .add(() => {                                                                          // swap to the iPad's own white screen, pixel for pixel
+      root.classList.remove('menu-open');
+      cam = Object.assign(measure(cam.i), {i:cam.i});
+      g.set(app, {display:'block', opacity:1, ...cam.full});
+      g.set(chrome, {opacity:0});
+      sec.classList.add('zooming');
+      g.set(art, {transformOrigin:cam.origin, scale:cam.S, x:cam.dx, y:cam.dy});
+      zoom.classList.remove('on');
     })
-    .to(chrome, {opacity:1, duration:.3}, '<')
-    .to(app, {x:tr.left - sr.left, y:tr.top - sr.top, scaleX:tr.width / sr.width, scaleY:tr.height / sr.height, duration:.42, ease:'power3.inOut', force3D:true}, '<')  // then into the thumbnail
-    .to(app, {opacity:0, duration:.12}, '-=.1')
-    .set(app, {opacity:1});
+    .to(art, {scale:1, x:0, y:0, duration:.8, ease:'power2.inOut', force3D:true})        // pull back: the hands come in from the edges, in front of the screen
+    .to(chrome, {opacity:1, duration:.3}, '-=.35')
+    .to(app, {...cam.thumb, duration:.42, ease:'power3.inOut', force3D:true}, '-=.22')     // white screen goes back into the thumbnail
+    .to(app, {opacity:0, duration:.12}, '-=.1');
 }
 track.addEventListener('click', e => { const b = e.target.closest('.pj-go'); if (b) openProject(+b.dataset.i); });
 $('#pjBack').addEventListener('click', closeProject);
