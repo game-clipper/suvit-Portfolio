@@ -465,6 +465,11 @@ html:has(.lc.focus),html:has(.lc.focus) body{overflow-x:hidden}
 }
 
 
+/* main site: a lighter sheet edge, and Showcase fades softly into it */
+.lc{box-shadow:0 -10px 24px -14px rgba(23,19,28,.14)!important}
+.pj::after{content:"";position:absolute;left:0;right:0;bottom:0;height:clamp(110px,16vh,180px);z-index:8;pointer-events:none;
+  background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.72) 55%,#fff 85%)}
+.pj.zooming::after,.pj:has(.pj-zoom.on)::after{opacity:0}
 /* main site: leave room for the fixed nav above the heading */
 @media (min-width:761px){
   .lc{padding-top:clamp(64px,9vh,96px)!important;--aw:min(1100px,80vw,calc((100svh - 110px) / .97))}
