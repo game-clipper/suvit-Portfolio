@@ -1810,7 +1810,7 @@ function build(){
 }
 const inner = () => ({x:pjScr.offsetLeft, y:pjScr.offsetTop, w:pjScr.offsetWidth});
 
-let landed = false, raf = 0;
+let landed = false, raf = 0, wasOn = false;
 const navEl = document.querySelector('.nav');
 // Showcase rests with its iPad in the middle of the screen (below the menu bar)
 const restS0 = sy => { const r = pjArt.getBoundingClientRect(); return r.bottom + sy - innerHeight; };   // Showcase rests with the sleeves on the screen's bottom edge: no white below
@@ -1827,7 +1827,9 @@ function frame(){
         S1 = Math.min(lc.getBoundingClientRect().top + sy, document.documentElement.scrollHeight - innerHeight);   // (or the page's end, if that comes first)
   const p = clamp((sy - S0) / Math.max(1, S1 - S0));
   const on = p > 0.001 && p < .999;
-  if (on && (!built || pjArt.offsetWidth + 'px' !== fly.style.width || pjArt.offsetHeight + 'px' !== fly.style.height)) build();
+  // the travelling copy is taken fresh each time the move begins, so it shows exactly the project that's on screen now
+  if (on && (!wasOn || !built || pjArt.offsetWidth + 'px' !== fly.style.width || pjArt.offsetHeight + 'px' !== fly.style.height)) build();
+  wasOn = on;
 
   // the keyboard (its own layer) rises from below and waits; the real iPad layer stays hidden until the hand-over
   // the first stretch of scrolling changes nothing: Showcase stays fully as it is, hands and all, then the move begins
@@ -1848,7 +1850,7 @@ function frame(){
     if (fShade) fShade.style.opacity = 1 - seg(q, 0, .08);   // the hands' shadow on the iPad lifts away as soon as they let go (it stays put, it never slides)
     // on the screen: the project steps back, a line of text, then a new mail
     const c = seg(q, .06, .22);
-    fContent.forEach(n => { n.style.opacity = 1 - c; if (n.matches('.pj-status,.pj-homebar')) return; n.style.transform = `scale(${(1 - c * .06).toFixed(3)})`; n.style.filter = `blur(${(c * 6).toFixed(1)}px)`; });   // (the status bar keeps its own scale)
+    fContent.forEach(n => { n.style.opacity = 1 - c; if (n.matches('.pj-status,.pj-homebar')) return; n.style.scale = (1 - c * .06).toFixed(3);   /* (scale, not transform: the track's own position must stay) */ n.style.filter = `blur(${(c * 6).toFixed(1)}px)`; });   // (the status bar keeps its own scale)
     const m1 = msg.firstChild, m2 = msg.lastChild;
     const a1 = seg(q, .16, .26), b1 = seg(q, .33, .39), a2 = seg(q, .38, .48);
     m1.style.opacity = a1 * (1 - b1); m1.style.transform = `translateY(${((1 - out3(a1)) * 30 - b1 * 20).toFixed(1)}%)`;
