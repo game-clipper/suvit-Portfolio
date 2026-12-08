@@ -1838,9 +1838,11 @@ function frame(){
   const q = seg(p, .12, 1);
   const k = io3(seg(q, .3, .82));
   if (p < .999){
-    kbL.style.transform = `translateY(${((1 - k) * 40).toFixed(2)}%)`; kbL.style.opacity = k;
-    floor.style.opacity = k * .9;
-  } else { kbL.style.transform = ''; kbL.style.opacity = ''; floor.style.opacity = ''; padL.style.transform = ''; padL.style.opacity = ''; }
+    // everything is placed where it will be once landed (in screen terms), so nothing dips towards the bottom of the screen on the way
+    const lift = Math.max(0, S1 - sy);
+    kbL.style.transform = `translateY(calc(${(-lift).toFixed(1)}px + ${((1 - k) * 40).toFixed(2)}%))`; kbL.style.opacity = k;
+    floor.style.opacity = k * .9; floor.style.translate = `0 ${(-lift).toFixed(1)}px`;
+  } else { kbL.style.transform = ''; kbL.style.opacity = ''; floor.style.opacity = ''; floor.style.translate = ''; padL.style.transform = ''; padL.style.opacity = ''; }
 
   if (on){
     // hands slide straight down and off the bottom of the screen; their shadow on the iPad goes with them
@@ -1860,7 +1862,7 @@ function frame(){
 
     // the screen travels from its resting spot in Showcase to its spot on the keyboard
     const ar = pjArt.getBoundingClientRect(), i0 = inner(), a = {left:ar.left + i0.x, top:ar.top + i0.y + (sy - S0), width:i0.w};
-    const tr = tilt.getBoundingClientRect(), b = {left:tr.left + lcScr.offsetLeft, top:tr.top + lcScr.offsetTop, width:lcScr.offsetWidth};
+    const tr = tilt.getBoundingClientRect(), lift2 = Math.max(0, S1 - sy), b = {left:tr.left + lcScr.offsetLeft, top:tr.top - lift2 + lcScr.offsetTop, width:lcScr.offsetWidth};   // its landed spot on screen
     const t = io3(seg(q, .16, 1));                    // it holds still while the hands let go, then travels
     const L = a.left + (b.left - a.left) * t, T = a.top + (b.top - a.top) * t, W = a.width + (b.width - a.width) * t;
     const s = W / i0.w, tip = Math.sin(Math.PI * t) * 6;
