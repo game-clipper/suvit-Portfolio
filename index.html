@@ -502,38 +502,112 @@ html:has(.lc.focus),html:has(.lc.focus) body{overflow-x:hidden}
 }
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-/* ===== Showcase → Let's Connect bridge (the travelling iPad) ===== */
-.br-fly{position:fixed;left:0;top:0;z-index:40;container-type:inline-size;transform-origin:0 0;pointer-events:none;visibility:hidden;will-change:transform,opacity}
-.br-fly>.pj-device{position:absolute;inset:0;transform-origin:50% 60%}
-.br-mail{position:absolute;inset:0;z-index:7;background:#fff;transform:translateY(100%);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","Plus Jakarta Sans",sans-serif;color:#1c1c1e;text-align:left}
-.br-sb{height:1.71cqw}
-.br-hd{position:relative;height:3.28cqw;display:flex;align-items:center;justify-content:space-between;padding:0 1.14cqw;font-size:1.07cqw}
-.br-hd span{color:#c02324}
-.br-hd b{position:absolute;left:50%;transform:translateX(-50%);font-weight:600}
-.br-hd i{width:1.9cqw;height:1.9cqw;border-radius:50%;background:#c02324}
-.br-row{display:flex;align-items:center;gap:.57cqw;min-height:2.85cqw;margin:0 1.43cqw;border-bottom:1px solid #e5e5ea;font-size:1.07cqw;color:#8e8e93}
-.br-row em{font-style:normal;color:#c02324;background:#fbe9e9;border-radius:999px;padding:.1cqw .65cqw;font-size:1cqw}
-.lc-bridge .pj::after{display:none}
-.br-msg{position:absolute;inset:0;z-index:6;display:grid;place-items:center;pointer-events:none;font-family:"Plus Jakarta Sans",sans-serif;text-align:center}
-.br-msg p{grid-area:1/1;margin:0;padding:0 6cqw;opacity:0;font-weight:800;letter-spacing:-.035em;line-height:1.1;color:#17131c}
-.br-msg .m1{font-size:3.2cqw}
-.br-msg .m2{font-size:2.9cqw}
-.br-msg em{font-style:normal;color:#c02324}
+/* ===== Showcase → Let's Connect: one pinned scene =====
+   Both sections live in one full-screen scene that the browser keeps still while you scroll (position:sticky).
+   Scrolling only drives what happens inside it, so nothing can lag behind the scroll. */
+.duo{position:relative;z-index:1}
+.duo-pin{position:sticky;top:0;height:100svh;overflow:hidden}
+.duo-pin>.pj{position:absolute!important;left:0;right:0;bottom:0;margin:0!important;padding:0!important;overflow:hidden;z-index:1}
+.duo-pin>.lc{position:absolute!important;inset:0;margin:0!important;z-index:2;background:transparent!important;
+  box-sizing:border-box;min-height:0!important;height:100%;overflow:hidden;
+  padding:calc(var(--navh,76px) + 10px) 20px 12px!important;display:flex;flex-direction:column;align-items:center}
+.duo-pin>.lc>.lc-stage{width:100%}
+.duo .pj::after{display:none!important}
 
-/* until the iPad has landed, nothing of Let's Connect shows except what the move itself brings in */
-.lc.br-wait .lc-depth,.lc.br-wait .lc-stage::before,.lc.br-wait .lc-cap,.lc.br-wait .lc-plain,.lc.br-wait .tips{opacity:0!important}
-.lc .lc-depth,.lc .lc-cap,.lc .lc-plain{transition:opacity .6s ease}
-.lc.br-wait{background:#fff!important}
-.lc.br-wait .lc-padL,.lc.br-wait .lc-padL *{pointer-events:none!important}
+/* the size of the iPad comes from the scene's own height, so heading + iPad + keyboard + email line always fit below the menu */
+.duo{--lcaw:min(1100px,80vw,calc((100svh - var(--navh,76px) - 128px) / 1.05))}
+.duo .lc{--aw:var(--lcaw)!important}
+.duo .lc-art{margin-top:calc(var(--aw) * .105)!important}
+.duo .lc-plain{position:static!important;margin:calc(var(--aw) * .075) 0 0!important}
+@media (max-width:760px){
+  .duo{--lcaw:min(calc(100vw - 40px), calc((100svh - var(--navh,64px) - 250px) / 1.12))}
+  .duo .lc-art{margin-top:calc(var(--aw) * .3)!important}
+  .duo .lc-plain{margin-top:10px!important}
+}
 
-.br-cover{position:absolute;inset:0;z-index:1;display:grid;place-items:center;background:#fff;pointer-events:none;font-family:"Plus Jakarta Sans",sans-serif;text-align:center}
-.br-cover p{margin:0;font-weight:800;letter-spacing:-.035em;line-height:1.1;color:#17131c}
-.br-cover em{font-style:normal;color:#c02324}
-/* while the iPad comes down it can be partly above the section's top edge: don't clip it (the envelopes stay clipped) */
-.lc.br-wait{overflow:visible!important}
-.lc.br-wait .lc-envs{overflow:hidden}
-.br-box{position:fixed;inset:0;z-index:40;overflow:hidden;pointer-events:none}
-.lc.br-wait .lc-big{visibility:hidden!important}
+/* until the iPad is in its keyboard, Let's Connect shows only what the move itself brings in */
+.duo.wait .lc,.duo.wait .lc *{pointer-events:none!important}
+.duo.wait .lc-big{visibility:hidden!important}
+.duo.wait .lc-depth,.duo.wait .lc-cap,.duo.wait .lc-plain,.duo.wait .tips,.duo.wait .lc-stage::before{opacity:0!important}
+.duo .lc-depth,.duo .lc-cap,.duo .lc-plain{transition:opacity .5s ease}
+.duo:not(.wait) .pj{pointer-events:none}
+.duo.moving .pj{pointer-events:none}
+
+/* the words on the screen while it travels */
+.st-cover{position:absolute;inset:0;z-index:1;display:grid;place-items:center;background:#fff;pointer-events:none;font-family:"Plus Jakarta Sans",sans-serif;text-align:center}
+.st-cover p{grid-area:1/1;margin:0;padding:0 11%;font-weight:800;letter-spacing:-.035em;line-height:1.12;color:#17131c;opacity:0}
+.st-cover em{font-style:normal;color:#c02324}
+/* when the mail opens full screen (or zooms above the on-screen keyboard), the scene rises above the menu bar */
+html.locked .duo,.duo:has(.lc.focus){z-index:300}
+.duo:has(.lc.focus) .duo-pin,.duo-pin>.lc.focus{overflow:visible!important}
+.duo:has(.lc.focus) .pj{visibility:hidden}
+/* (clip, never hidden: hidden on the page would turn it into a second scroller and un-pin the scene) */
+html:has(.lc.focus),html:has(.lc.focus) body{overflow-x:clip!important}
+
+/* PC and laptop: tighter edges so the iPad can be a little bigger (the email line still clears the shadow) */
+.duo.big .duo-pin>.lc{padding:calc(var(--navh,76px) + 4px) 20px 6px!important}
+.duo.big .lc-plain{margin-top:calc(var(--aw) * .062)!important}
+
+/* ---------- readable iPad screens: bigger status bar, mail content raised to keep the hierarchy ----------
+   --sk: status bar (time, date, Wi-Fi, battery). --ck: the mail page under it. Both iPads use the same
+   640px-wide design space, so the bars match exactly at the swap. Only the small screen inside the iPad
+   changes; the full-size phone mail sheet is left as it is. */
+.duo{--sk:1.28;--ck:1.12}
+@media (max-width:760px){.duo{--sk:1.5;--ck:1.22}}
+/* Showcase iPad */
+.duo .pj-status{height:calc(24px * var(--sk));padding:0 calc(20px * var(--sk));font-size:calc(12px * var(--sk))}
+.duo .pj-status .r{gap:calc(5px * var(--sk))}
+.duo .pj-status svg{height:calc(10px * var(--sk))}
+.duo .pj-batt{gap:calc(1px * var(--sk))}
+.duo .pj-batt b{min-width:calc(23px * var(--sk));height:calc(11px * var(--sk));border-radius:calc(3.5px * var(--sk));font-size:calc(8px * var(--sk))}
+.duo .pj-batt i{width:calc(1.5px * var(--sk));height:calc(4px * var(--sk))}
+/* Let's Connect iPad: status bar */
+.duo .lc .sb{height:calc(24px * var(--sk));padding:0 calc(20px * var(--sk));font-size:calc(12px * var(--sk))}
+.duo .lc .sb .r{gap:calc(5px * var(--sk))}
+.duo .lc .sb svg{width:calc(14px * var(--sk));height:calc(10px * var(--sk))}
+.duo .lc .sb .bt{gap:calc(1px * var(--sk))}
+.duo .lc .sb .bt b{min-width:calc(23px * var(--sk));height:calc(11px * var(--sk));border-radius:calc(3.5px * var(--sk));font-size:calc(8px * var(--sk))}
+.duo .lc .sb .bt i{width:calc(1.5px * var(--sk));height:calc(4px * var(--sk))}
+/* Let's Connect iPad: the mail page, a step up so the title stays above the status bar */
+.duo .lc .hd{height:calc(46px * var(--ck));padding:0 calc(16px * var(--ck))}
+.duo .lc .hd .cancel,.duo .lc .hd h2{font-size:calc(15px * var(--ck))}
+.duo .lc .send{width:calc(30px * var(--ck));height:calc(30px * var(--ck))}
+.duo .lc .send svg{width:calc(14px * var(--ck));height:calc(14px * var(--ck))}
+.duo .lc .row{min-height:calc(40px * var(--ck));margin:0 calc(20px * var(--ck));gap:calc(8px * var(--ck));font-size:calc(15px * var(--ck))}
+.duo .lc .chip{font-size:calc(14px * var(--ck));padding:calc(2px * var(--ck)) calc(9px * var(--ck))}
+.duo .lc .chip svg{width:calc(11px * var(--ck));height:calc(11px * var(--ck))}
+.duo .lc .row .err{font-size:calc(12px * var(--ck))}
+.duo .lc .body{margin:0 calc(20px * var(--ck));padding:calc(10px * var(--ck)) 0}
+.duo .lc .body textarea{font-size:calc(15px * var(--ck))}
+.duo .lc .att .nm{font-size:calc(13px * var(--ck))}
+.duo .lc .att .sz{font-size:calc(11px * var(--ck))}
+.duo .lc .tb{height:calc(44px * var(--ck));padding:0 calc(12px * var(--ck))}
+.duo .lc .tb button{width:calc(34px * var(--ck));height:calc(34px * var(--ck))}
+.duo .lc .tb svg{width:calc(19px * var(--ck));height:calc(19px * var(--ck))}
+.duo .lc .tb .hint{font-size:calc(11.5px * var(--ck))}
+.duo .lc .tip{font-size:calc(12.5px * var(--ck));padding:calc(7px * var(--ck)) calc(11px * var(--ck))}
+.duo .lc .done h3{font-size:calc(22px * var(--ck))}
+.duo .lc .done p{font-size:calc(14px * var(--ck))}
+.duo .lc .done button{font-size:calc(13px * var(--ck))}
+
+/* date beside the time on the Let's Connect iPad (same look as the Showcase iPad) */
+.duo .lc .sb .l{display:flex;gap:.55em}
+.duo .lc .sb .dt{font-weight:500;color:#4a4552}
+/* phones: the red envelopes were hidden (one under the nav bar, one switched off); place both where they show */
+@media (max-width:760px){
+.duo #lcEnvs .fe:nth-child(1){left:-2%!important;top:25%!important;--s:44px!important}
+.duo #lcEnvs .fe:nth-child(4){display:block!important;left:86%!important;top:16%!important;--s:38px!important}
+}
+/* PC and laptop: clear air between the nav bar and "Let's Connect" */
+@media (min-width:761px){.duo .duo-pin>.lc,.duo.big .duo-pin>.lc{padding-top:calc(var(--navh,76px) + clamp(16px, 3.2vh, 34px))!important}}
+/* the email address: no underline (red on hover instead) */
+.lc-plain a{border-bottom:0!important;padding-bottom:0}
+.lc-plain a:hover{color:#c02324}
+/* Click Here zoom, same as the main site: while the iPad zooms in or out, nothing trims it and it sits above
+   About and the nav, so its screen can grow to fill the whole browser */
+html.zoom-active .duo:has(.pj.zooming){z-index:300}
+.duo-pin>.pj.zooming{overflow:visible!important}   /* the scene itself still holds it: the iPad is fully in view first */
+html.zoom-active .duo .lc{visibility:hidden}
 
 </style>
 </head>
@@ -602,7 +676,7 @@ html:has(.lc.focus),html:has(.lc.focus) body{overflow-x:hidden}
     <div class="ab-col r" id="abEdu"></div>
   </div>
 </section>
-<section class="pj" id="showcase" aria-label="Showcase">
+<div class="duo" id="duo"><div class="duo-pin"><section class="pj" id="showcase" aria-label="Showcase">
   <div class="pj-art" id="pjArt">
     <div class="pj-device" id="pjDevice">
       <img src="assets/showcase2/ipad.webp" alt="" width="2400" height="1089" loading="lazy">
@@ -628,14 +702,6 @@ html:has(.lc.focus),html:has(.lc.focus) body{overflow-x:hidden}
     </div>
   </div>
 </section>
-<div class="pj-zoom" id="pjZoom" role="dialog" aria-modal="true" aria-label="Project">
-  <div class="pj-page" id="pjPage">
-    <button class="pj-back" id="pjBack" type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button>
-    <span class="k">Coming soon</span>
-    <h2 id="pjPageTitle"></h2>
-    <p>This project page is being put together. Check back soon.</p>
-  </div>
-</div>
 <section class="lc" id="connect" aria-label="Let's connect">
   <div class="lc-envs" id="lcEnvs" aria-hidden="true"></div>
   <div class="lc-fbg" id="lcFbg" aria-hidden="true"></div>
@@ -662,6 +728,14 @@ html:has(.lc.focus),html:has(.lc.focus) body{overflow-x:hidden}
 
 <div class="lc-back" id="lcBack"></div>
 <div class="lc-bottom" id="lcBottom" role="dialog" aria-modal="true" aria-label="New message"></div>
+</div></div><div class="pj-zoom" id="pjZoom" role="dialog" aria-modal="true" aria-label="Project">
+  <div class="pj-page" id="pjPage">
+    <button class="pj-back" id="pjBack" type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button>
+    <span class="k">Coming soon</span>
+    <h2 id="pjPageTitle"></h2>
+    <p>This project page is being put together. Check back soon.</p>
+  </div>
+</div>
 
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
@@ -897,6 +971,7 @@ function spyCheck(){
   let on = els[0].id;
   els.forEach(el => { if (el.getBoundingClientRect().top <= innerHeight * .5) on = el.id; });
   if (scrollY + innerHeight >= document.documentElement.scrollHeight - 4) on = els[els.length - 1].id;
+  { const o = window.navActive && window.navActive(); if (o) on = o; }
   if (on !== current){ current = on; setActive(current); }
 }
 addEventListener('scroll', () => { if (!spyRaf) spyRaf = requestAnimationFrame(spyCheck); }, {passive:true});
@@ -1085,7 +1160,7 @@ $('#pjNext').addEventListener('click', () => show(idx + 1, 1));
 show(0);
 
 // tuck the Showcase up under About: the Pencil sits a fixed distance below the last visible thing in About
-function tuck(){
+function tuck(){ if (document.getElementById('duo')) return;
   sec.style.marginTop = '0px';
   const about = document.getElementById('about'); if (!about || about.offsetParent === null) return;
   const lis = [...about.querySelectorAll('.ab-col li')].map(e => e.getBoundingClientRect().bottom);
@@ -1184,7 +1259,7 @@ function openProject(i){
 function closeProject(){
   if (busyZoom || !zoom.classList.contains('on')) return;
   const root = document.documentElement;
-  const unlock = () => { root.classList.remove('menu-open', 'zoom-active'); if (usedKeys) slides[idx].querySelector('.pj-go').focus({preventScroll:true}); };
+  const unlock = () => { const y = scrollY; root.classList.remove('menu-open', 'zoom-active'); if (Math.abs(scrollY - y) > 1) scrollTo({top:y, behavior:'instant'}); if (usedKeys) slides[idx].querySelector('.pj-go').focus({preventScroll:true}); };
   if (!g || reduce || !cam){ zoom.classList.remove('on'); g && g.set(page, {opacity:0}); unlock(); return; }
   busyZoom = true;
   g.timeline({onComplete(){
@@ -1194,7 +1269,9 @@ function closeProject(){
     }})
     .to(page, {opacity:0, duration:.18, ease:'power1.out'})                              // page text goes first
     .add(() => {                                                                          // swap to the iPad's own white screen, pixel for pixel
+      const y = scrollY;                                                                  // (phones can jump to the top when the page unlocks: keep the place)
       root.classList.remove('menu-open');
+      if (Math.abs(scrollY - y) > 1) scrollTo({top:y, behavior:'instant'});
       cam = Object.assign(measure(cam.i), {i:cam.i});
       g.set(app, {display:'block', opacity:1, ...cam.full});
       g.set(chrome, {opacity:0});
@@ -1759,152 +1836,181 @@ function flyAway(){
 
 </script>
 <script>
-// Showcase → Let's Connect: the same iPad is put down.
-// Scroll on from Showcase: the hands slide down out of view, the screen says "Liked what you saw?",
-// the iPad travels down, the keyboard case rises to meet it, a new mail opens, and it lands as the Let's Connect iPad.
-// The heading only appears once the iPad is in its keyboard. Every screen size.
+// Showcase → Let's Connect, rebuilt as one pinned scene.
+// One real iPad the whole way: the hands let go, the project gives way to "Liked what you saw?" and
+// "Let's make the next one together.", a solid keyboard rises from below to meet the iPad, the mail opens,
+// and "Let's Connect" appears. The scene is held still by the browser (position:sticky); scrolling only sets
+// how far along the story is, so nothing can lag behind the scroll or shake.
 (() => {
 "use strict";
-if (!window.LC_BRIDGE) return;
 const $ = q => document.querySelector(q);
+const duo = $('#duo'), pin = duo && duo.querySelector('.duo-pin');
+if (!pin) return;
 const pj = $('#showcase'), pjDev = $('#pjDevice'), pjScr = $('#pjScreen'), pjArt = $('#pjArt');
-const lc = $('#connect'), tilt = $('#lcTilt'), lcScr = $('#lcScreen'), floor = $('#lcFloor'), kbL = $('#lcKb'), padL = $('#lcPad');
-if (!pj || !pjDev || !lc || !tilt) return;
-document.documentElement.classList.add('lc-bridge');
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const lc = $('#connect'), tilt = $('#lcTilt'), lcScr = $('#lcScreen'), padL = $('#lcPad'), kbL = $('#lcKb'), floor = $('#lcFloor'), envs = $('#lcEnvs');
+const form = $('#lcForm'), hands = pj.querySelector('.pj-hands'), shade = pj.querySelector('.pj-shadow');
+const content = [...pjScr.querySelectorAll('.pj-track,.pj-dots,.pj-status,.pj-homebar,.pj-arrow')];
+const nav = $('.nav'), about = $('#about');
+const g = window.gsap, fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const io3 = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;      // ease in-out
-const out3 = t => 1 - Math.pow(1 - t, 3);
 const seg = (p, a, b) => clamp((p - a) / (b - a));
+const io3 = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const out3 = t => 1 - Math.pow(1 - t, 3);
 
-// Showcase fills the screen at rest, so the hands' cut-off bottom sits right on the screen's bottom edge (never seen)
-function fit(){
-  pj.style.paddingTop = '';
-  if (innerWidth <= 760) return;                     // phones: Showcase keeps its own size; the move starts once its bottom reaches the screen's bottom
-  const pad0 = parseFloat(getComputedStyle(pj).paddingTop), content = pj.offsetHeight - pad0;
-  pj.style.paddingTop = Math.max(pad0, innerHeight - content) + 'px';
-}
-
-// the travelling iPad: a copy of the Showcase iPad (frame, screen, hands), laid out exactly like the original
-const fly = document.createElement('div'); fly.className = 'br-fly'; fly.setAttribute('aria-hidden', 'true');
-const flyBox = document.createElement('div'); flyBox.className = 'br-box'; document.body.appendChild(flyBox); flyBox.appendChild(fly);   // a fixed, clipped box: the iPad can never widen the page
-const msg = document.createElement('div'); msg.className = 'br-msg';
-msg.innerHTML = '<p class="m1">Liked what you saw?</p><p class="m2">Let’s make the <em>next one</em> together.</p>';
-const mail = document.createElement('div'); mail.className = 'br-mail';
-mail.innerHTML = '<div class="br-sb"></div><div class="br-hd"><span>Cancel</span><b>New Mail</b><i></i></div><div class="br-row">To: <em>suvitdashora@gmail.com</em></div><div class="br-row">From:</div><div class="br-row">Subject:</div>';
-let built = false, fHands = null, fShade = null, fSleeves = null, fContent = [];
-const sheetEl = lcScr.querySelector('.sheet');
-const cover = document.createElement('div'); cover.className = 'br-cover'; cover.setAttribute('aria-hidden', 'true');
-cover.innerHTML = '<p>Let\u2019s make the <em>next one</em> together.</p>';
+// the words shown on the screen while it travels
+const cover = document.createElement('div'); cover.className = 'st-cover'; cover.setAttribute('aria-hidden', 'true');
+cover.innerHTML = '<p>Liked what you saw?</p><p>Let’s make the <em>next one</em> together.</p>';
 lcScr.insertBefore(cover, lcScr.firstChild);
-const sizeCover = () => { const w = lcScr.offsetWidth; cover.style.fontSize = (w * .05671) + 'px'; cover.firstChild.style.padding = `0 ${(w * .1173).toFixed(2)}px`; };
-function build(){
-  fly.innerHTML = '';
-  const dev = pjDev.cloneNode(true);
-  dev.removeAttribute('id'); dev.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
-  dev.querySelectorAll('.pj-arrow,.pj-wake,.pj-app').forEach(n => n.remove());
-  dev.style.cssText = '';
-  fHands = dev.querySelector('.pj-hands'); fShade = dev.querySelector('.pj-shadow'); fSleeves = dev.querySelector('.pj-sleeves');
-  const scr = dev.querySelector('.pj-screen');
-  scr.style.setProperty('--ss', pjScr.offsetWidth / 640);   // the copy's status bar is scaled exactly like the original's
-  fContent = [...scr.querySelectorAll('.pj-track,.pj-dots,.pj-status,.pj-homebar')];
-  scr.appendChild(msg);
-  fly.appendChild(dev); fly.style.width = pjArt.offsetWidth + 'px'; fly.style.height = pjArt.offsetHeight + 'px';   // exactly the Showcase frame, so nothing is stretched
-  built = true;
-}
-const inner = () => ({x:pjScr.offsetLeft, y:pjScr.offsetTop, w:pjScr.offsetWidth});
+const [m1, m2] = cover.children;
 
-let landed = false, raf = 0, wasOn = false;
-const navEl = document.querySelector('.nav');
-// Showcase rests with its iPad in the middle of the screen (below the menu bar)
-const restS0 = sy => { const r = pjArt.getBoundingClientRect(); return r.bottom + sy - innerHeight; };   // Showcase rests with the sleeves on the screen's bottom edge: no white below
-const ends = () => { const sy = scrollY;
-  return [restS0(sy), Math.min(lc.getBoundingClientRect().top + sy, document.documentElement.scrollHeight - innerHeight)]; };
-// the menu takes you to where each section rests: Showcase with the hands in, Let's Connect with the iPad landed
-window.navTarget = sec => sec === 'showcase' ? Math.max(0, ends()[0]) : sec === 'connect' ? Math.ceil(ends()[1]) : null;
-function frame(){
-  raf = 0;
-  // 0: Showcase sits at rest on screen · 1: Let's Connect sits at rest on screen
-  // (it starts when Showcase's bottom edge, where the hands are cut, reaches the bottom of the screen, so that edge is never seen)
-  // (on every screen the move starts when the sleeves reach the bottom edge of the screen, so there's never empty space below)
-  const sy = scrollY, S0 = restS0(sy),
-        S1 = Math.min(lc.getBoundingClientRect().top + sy, document.documentElement.scrollHeight - innerHeight);   // (or the page's end, if that comes first)
-  const p = clamp((sy - S0) / Math.max(1, S1 - S0));
-  const on = p > 0.001 && p < .999;
-  // the travelling copy is taken fresh each time the move begins, so it shows exactly the project that's on screen now
-  if (on && (!wasOn || !built || pjArt.offsetWidth + 'px' !== fly.style.width || pjArt.offsetHeight + 'px' !== fly.style.height)) build();
-  wasOn = on;
+// the Let's Connect iPad shows the date beside the time, like the Showcase iPad
+const dateTxt = () => new Date().toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short'}).replace(',', '');
+const addDate = () => lc.querySelectorAll('.sb .tm').forEach(t => {
+  let d = t.nextElementSibling;
+  if (!d || !d.classList.contains('dt')){ d = document.createElement('span'); d.className = 'dt'; t.after(d);
+    const l = document.createElement('span'); l.className = 'l'; t.before(l); l.append(t, d); }
+  d.textContent = dateTxt();
+});
+addDate(); setInterval(addDate, 15000);
 
-  // the keyboard (its own layer) rises from below and waits; the real iPad layer stays hidden until the hand-over
-  // the first stretch of scrolling changes nothing: Showcase stays fully as it is, hands and all, then the move begins
-  const q = seg(p, .12, 1);
-  const k = io3(seg(q, .3, .82));
-  if (p < .999){
-    // everything is placed where it will be once landed (in screen terms), so nothing dips towards the bottom of the screen on the way
-    const lift = Math.max(0, S1 - sy);
-    kbL.style.transform = `translateY(calc(${(-lift).toFixed(1)}px + ${((1 - k) * 40).toFixed(2)}%))`; kbL.style.opacity = k;
-    floor.style.opacity = k * .9; floor.style.translate = `0 ${(-lift).toFixed(1)}px`;
-  } else { kbL.style.transform = ''; kbL.style.opacity = ''; floor.style.opacity = ''; floor.style.translate = ''; padL.style.transform = ''; padL.style.opacity = ''; }
-
-  if (on){
-    // hands slide straight down and off the bottom of the screen; their shadow on the iPad goes with them
-    // (the fingers are cut where they wrap behind the iPad, so the hands must not travel: they let go in place —
-    //  a tiny drop and a quick fade — and the cut edges never come out from behind the iPad)
-    const h = out3(seg(q, 0, .14));
-    if (fHands){ fHands.style.transform = `translateY(${(h * 2.5).toFixed(2)}%)`; fHands.style.opacity = 1 - h; fHands.style.visibility = h > .995 ? 'hidden' : ''; }
-    if (fSleeves){ fSleeves.style.transform = fHands.style.transform; fSleeves.style.opacity = 1 - h; fSleeves.style.visibility = h > .995 ? 'hidden' : ''; }
-    if (fShade) fShade.style.opacity = 1 - seg(q, 0, .08);   // the hands' shadow on the iPad lifts away as soon as they let go (it stays put, it never slides)
-    // on the screen: the project steps back, a line of text, then a new mail
-    const c = seg(q, .04, .14);
-    fContent.forEach(n => { n.style.opacity = 1 - c; if (n.matches('.pj-status,.pj-homebar')) return; n.style.scale = (1 - c * .06).toFixed(3);   /* (scale, not transform: the track's own position must stay) */ n.style.filter = `blur(${(c * 6).toFixed(1)}px)`; });   // (the status bar keeps its own scale)
-    const m1 = msg.firstChild, m2 = msg.lastChild;
-    const a1 = seg(q, .11, .18), b1 = seg(q, .36, .41), a2 = seg(q, .4, .47);   // each line gets a good stretch of scrolling
-    m1.style.opacity = a1 * (1 - b1); m1.style.transform = `translateY(${((1 - out3(a1)) * 30 - b1 * 20).toFixed(1)}%)`;
-    m2.style.opacity = a2;           m2.style.transform = `translateY(${((1 - out3(a2)) * 30).toFixed(1)}%)`;
-
-    // the screen travels from its resting spot in Showcase to its spot on the keyboard
-    const ar = pjArt.getBoundingClientRect(), i0 = inner(), a = {left:ar.left + i0.x, top:ar.top + i0.y + (sy - S0), width:i0.w};
-    const tr = tilt.getBoundingClientRect(), lift2 = Math.max(0, S1 - sy), b = {left:tr.left + lcScr.offsetLeft, top:tr.top - lift2 + lcScr.offsetTop, width:lcScr.offsetWidth};   // its landed spot on screen
-    const t = io3(seg(q, .16, 1));                    // it holds still while the hands let go, then travels
-    const L = a.left + (b.left - a.left) * t, T = a.top + (b.top - a.top) * t, W = a.width + (b.width - a.width) * t;
-    const s = W / i0.w, tip = Math.sin(Math.PI * t) * 6;
-    fly.style.transform = `translate(${(L - i0.x * s).toFixed(1)}px,${(T - i0.y * s).toFixed(1)}px) scale(${s.toFixed(4)})`;
-    fly.firstChild.style.transform = 'none';         // flat: no tilt, so the iPad never looks squashed or stretched
-    fly.style.visibility = 'visible';
-    // mid-air hand-over: the travelling copy fades into the real Let's Connect iPad (same spot, same size, both showing the mail),
-    // which then carries on down by itself and settles into the keyboard
-    const x = p >= .55 ? 1 : 0;                        // same iPad, same spot, same words on screen: the swap can't be seen
-    fly.style.opacity = 1 - x;
-    const s2 = W / b.width;
-    padL.style.transform = `translate(${(L - tr.left - lcScr.offsetLeft * s2).toFixed(1)}px,${(T - tr.top - lcScr.offsetTop * s2).toFixed(1)}px) scale(${s2.toFixed(4)})`;
-    padL.style.opacity = x;
-    // on the real screen: the same words, then the mail slides up over them
-    sizeCover(); cover.style.display = '';
-    const ml = io3(seg(q, .6, .8));
-    sheetEl.style.translate = `0 ${((1 - ml) * lcScr.offsetHeight).toFixed(1)}px`; sheetEl.style.zIndex = 2;   // (translate, so the screen's own scaling is kept)
-    pjDev.style.visibility = 'hidden';
-  } else {
-    fly.style.visibility = 'hidden';
-    pjDev.style.visibility = p >= .999 ? 'hidden' : '';
-    if (p <= .001){ padL.style.opacity = 0; }
-    if (p >= .999){ cover.style.display = 'none'; sheetEl.style.translate = ''; sheetEl.style.zIndex = ''; }
+// ---------- layout (measured from layout boxes, never from moving things) ----------
+const off = (el, anc) => { let x = 0, y = 0; while (el && el !== anc){ x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; } return {x, y}; };
+let G = null, R = 1;
+function layout(){
+  duo.style.setProperty('--navh', (nav ? nav.offsetHeight : 70) + 'px');
+  const H = pin.offsetHeight;
+  // the iPad is made as big as the screen allows: heading + iPad + keyboard + email line fill the scene exactly
+  const big = fine && innerWidth > 1024;                                        // PC and laptop: a slightly bigger iPad
+  duo.classList.toggle('big', big);
+  { const plainEl = lc.querySelector('.lc-plain'), pt = pin.getBoundingClientRect().top;
+    const need = A => { duo.style.setProperty('--lcaw', A + 'px'); return plainEl.getBoundingClientRect().bottom - pin.getBoundingClientRect().top + (big ? 6 : 14); };
+    const h0 = need(400), h1 = need(700), k = (h1 - h0) / 300;
+    const maxW = innerWidth <= 760 ? innerWidth - 40 : Math.min(1100, innerWidth * .8);
+    duo.style.setProperty('--lcaw', Math.max(240, Math.min(maxW, 400 + (H - h0) / k)).toFixed(1) + 'px'); }
+  R = Math.round(innerHeight * (innerWidth <= 760 ? 1.5 : 1.8));   // how much scrolling the story takes
+  duo.style.height = (H + R) + 'px';
+  // Showcase rests with its Pencil a short, even gap below the last thing in About (About peeks in above it)
+  if (about){
+    duo.style.marginTop = '0px';
+    const sy = scrollY, lis = [...about.querySelectorAll('.ab-col li')].map(e => e.getBoundingClientRect().bottom + sy);
+    const st = about.querySelector('.ab-stage'), sr = st.getBoundingClientRect();
+    const visible = Math.max(...lis, sr.top + sy + sr.height * .8);
+    const duoTop0 = about.offsetTop + about.offsetHeight;
+    const pencil = duoTop0 + H - pjArt.offsetHeight + pjArt.offsetHeight * .019;
+    const want = innerWidth <= 760 ? 44 : 56;
+    duo.style.marginTop = Math.min(0, want - (pencil - visible)) + 'px';
   }
-  // the heading appears only once the iPad is in its keyboard, and tucks away again if you scroll back up
-  lc.classList.toggle('br-wait', p < .999);
-  if (p >= .999 && !landed){ landed = true; window.lcLanded && window.lcLanded(); }
-  else if (p < .97 && landed){ landed = false; window.lcLeft && window.lcLeft(); }
+  const Q = off(pjScr, pin), qw = pjScr.offsetWidth;
+  const P = off(padL, pin); P.y -= tilt.offsetHeight * .026;                // (the keyboard art sits 2.6% up, in CSS)
+  const S = off(lcScr, padL), sw = lcScr.offsetWidth;
+  const padImg = padL.querySelector('.ly'), kbImg = kbL.querySelector('.ly');
+  const s0 = qw / sw;
+  G = {s0, X0:Q.x - P.x - s0 * S.x, Y0:Q.y - P.y - s0 * S.y,
+       padB:padImg.offsetTop + padImg.offsetHeight,
+       kOff:Math.max(40, H - (P.y + kbImg.offsetTop) + 30),                  // far enough to start below the screen
+       scrH:lcScr.offsetHeight};
+  cover.style.fontSize = (sw * .05671) + 'px';
+  frame();
+}
+
+// ---------- where the visitor is in the story ----------
+const ends = () => { const top = duo.getBoundingClientRect().top + scrollY; return [top, top + R]; };
+const progress = () => { const [a] = ends(); return clamp((scrollY - a) / R); };
+
+// the hover loop of the landed iPad waits while the story is playing
+function hover(on){
+  if (!g) return;
+  [...g.getTweensOf(tilt), ...g.getTweensOf(floor)].filter(t => t.repeat() === -1).forEach(t => on ? t.resume() : t.pause());
+  if (!on) g.set(tilt, {y:0, rotationX:0, rotationY:0});
+}
+
+let landed = false, raf = 0;
+function frame(){
+  raf = 0; if (!G) return;
+  if (landed && (lc.classList.contains('focus') || document.documentElement.classList.contains('locked'))) return;   // typing: the story holds still
+  const p = progress();
+  duo.classList.toggle('moving', p > .045);   // taps work until the hands start letting go
+
+  // 1. the hands let go where they are (no sliding: their cut edges stay hidden), their shadow lifts
+  const h = out3(seg(p, .05, .15));
+  hands.style.opacity = 1 - h; hands.style.translate = `0 ${(h * 2).toFixed(2)}%`;
+  shade.style.opacity = 1 - seg(p, .03, .1);
+  // 2. the project steps back to a clean white screen
+  const c = seg(p, .07, .17);
+  content.forEach(n => { n.style.opacity = 1 - c; n.style.filter = c ? `blur(${(c * 5).toFixed(1)}px)` : ''; });
+
+  // 3. on a white screen the Showcase iPad hands over to the Let's Connect iPad: same render, same spot, same size
+  const swapped = p >= .18;
+  pjDev.style.visibility = swapped ? 'hidden' : '';
+  padL.style.opacity = swapped ? 1 : 0;
+
+  // 4. the words
+  const a1 = seg(p, .19, .26), b1 = seg(p, .38, .43), a2 = seg(p, .43, .5);
+  m1.style.opacity = a1 * (1 - b1); m1.style.transform = `translateY(${((1 - out3(a1)) * 25 - b1 * 15).toFixed(1)}%)`;
+  m2.style.opacity = a2;           m2.style.transform = `translateY(${((1 - out3(a2)) * 25).toFixed(1)}%)`;
+
+  // 5. the iPad travels to its place; the keyboard rises from below and meets it, never in front of it
+  const t = io3(seg(p, .24, 1));
+  const s = G.s0 + (1 - G.s0) * t, X = G.X0 * (1 - t), Y = G.Y0 * (1 - t);
+  const iBot = Y + (s - 1) * G.padB;                                       // how far the iPad's bottom still is from home
+  const kb = Math.max((1 - io3(seg(p, .32, .97))) * G.kOff, iBot);
+  if (p < .999){
+    padL.style.transform = `translate(${X.toFixed(2)}px,${Y.toFixed(2)}px) scale(${s.toFixed(5)})`;
+    kbL.style.transform = `translateY(${kb.toFixed(2)}px)`;
+    floor.style.translate = `0 ${kb.toFixed(2)}px`; floor.style.opacity = (seg(p, .7, 1) * .9).toFixed(3);
+  } else { padL.style.transform = kbL.style.transform = floor.style.translate = floor.style.opacity = ''; }
+  envs.style.opacity = seg(p, .5, .9).toFixed(3);
+
+  // 6. the mail slides up over the words
+  const ml = io3(seg(p, .6, .84));
+  if (form && form.parentNode === lcScr) form.style.translate = p < .999 ? `0 ${((1 - ml) * G.scrH).toFixed(1)}px` : '';
+  cover.style.display = p < .999 ? '' : 'none';
+
+  // 7. landed: the heading rises, everything becomes usable; scrolling back up undoes it
+  if (p >= .999 && !landed){
+    landed = true; duo.classList.remove('wait');
+    window.lcLanded && window.lcLanded(); hover(true);
+  } else if (p < .985 && landed){
+    landed = false; duo.classList.add('wait');
+    window.lcLeft && window.lcLeft(); hover(false);
+  } else if (!landed) duo.classList.add('wait');
 }
 const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
-// computers only (mouse / trackpad): when scrolling stops, never leave the visitor on a half-shown iPad —
-// it glides on in the direction they were scrolling. Phones are left alone: a finger scroll is never taken over.
-if (matchMedia('(hover:hover) and (pointer:fine)').matches){
+
+// ---------- menu ----------
+window.navTarget = sec => sec === 'showcase' ? Math.round(ends()[0]) : sec === 'connect' ? Math.round(ends()[1]) : null;
+// the menu follows the story: About until the Showcase iPad reaches the middle of the screen, Showcase while
+// the project is shown and the hands let go, Let's Connect as soon as the keyboard rises to meet the iPad
+window.navActive = () => {
+  if (pjDev.getBoundingClientRect().top > innerHeight * .5 && progress() === 0) return 'about';
+  return progress() < .3 ? 'showcase' : 'connect';
+};
+
+// ---------- Click Here: first bring the whole Showcase iPad into view, then the zoom plays (as on the main site) ----------
+// Zooming from a half-shown iPad would spill outside the scene (and phones then jump to the top of the page).
+let zoomGlide = false;
+pjScr.addEventListener('click', e => {
+  const btn = e.target.closest('.pj-go'); if (!btn || btn._go) return;
+  const a = Math.round(ends()[0]), d = a - scrollY;
+  if (Math.abs(d) < 3) return;                                     // already in place: let the zoom run
+  e.preventDefault(); e.stopPropagation();
+  if (zoomGlide) return; zoomGlide = true;
+  const done = () => { zoomGlide = false; btn._go = true; btn.click(); btn._go = false; };
+  if (!g){ scrollTo({top:a, behavior:'instant'}); return done(); }
+  const o = {y:scrollY};
+  g.to(o, {y:a, duration:Math.min(.7, Math.max(.35, Math.abs(d) / 1100)), ease:'power2.inOut',
+    onUpdate:() => scrollTo({top:Math.round(o.y), behavior:'instant'}), onComplete:done});
+}, true);
+
+// ---------- computers only: never rest on a half-shown iPad (phones are never taken over) ----------
+if (fine){
   let snapT = 0, snapping = false, lastY = scrollY, dir = 1;
   const snap = () => {
-    if (snapping || document.documentElement.classList.contains('menu-open')) return;
-    const [S0, S1] = ends(), sy = scrollY, sr = pjScr.getBoundingClientRect();
+    if (snapping || zoomGlide || document.documentElement.classList.contains('zoom-active')) return;
+    const [a, b] = ends(), sy = scrollY, r = pjScr.getBoundingClientRect(), p = progress();
     let to = null;
-    // (no gliding during the move itself: it plays only as fast as you scroll, so its lines are never skipped)
-    if (sy < S0 - 2 && sr.top < innerHeight - 40 && sr.bottom > innerHeight) to = dir > 0 ? S0 : null;   // iPad cut off at the bottom, coming down
+    if (dir > 0 && sy < a - 2 && r.top < innerHeight - 40 && r.bottom > innerHeight) to = a;   // the Showcase iPad cut off at the bottom
+    else if (dir > 0 && p > .9 && p < .999) to = b;                                            // almost landed: finish the landing
     if (to == null) return;
     snapping = true; scrollTo({top:Math.round(to), behavior:'smooth'});
     setTimeout(() => { snapping = false; lastY = scrollY; }, 900);
@@ -1915,11 +2021,15 @@ if (matchMedia('(hover:hover) and (pointer:fine)').matches){
     clearTimeout(snapT); snapT = setTimeout(snap, 180);
   }, {passive:true});
 }
-if (reduce){ window.lcLanded && window.lcLanded(); return; }
+
+duo.classList.add('wait');
 addEventListener('scroll', kick, {passive:true});
-addEventListener('resize', () => { built = false; kick(); });
-addEventListener('site:entered', kick);
-kick();
+addEventListener('resize', () => requestAnimationFrame(layout));
+addEventListener('site:entered', () => setTimeout(layout, 80));
+if (document.fonts) document.fonts.ready.then(layout);
+addEventListener('load', layout);
+if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(layout)).observe(about || document.body);
+layout();
 })();
 
 </script>
