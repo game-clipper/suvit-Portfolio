@@ -479,6 +479,8 @@ html:has(.lc.focus),html:has(.lc.focus) body{overflow-x:hidden}
 
 /* main site: no sheet, no shadow — calm white space between sections instead */
 :root{--sec-gap:clamp(96px,15vh,180px)}
+/* computers: a longer scroll for the move, so 'Liked what you saw?' and 'Let's make the next one together.' each get time on screen */
+@media (min-width:761px){.lc-bridge .lc{margin-top:calc(var(--sec-gap) + 45vh)!important}}
 @media (max-width:760px){:root{--sec-gap:12px}}
 
 .lc{margin-top:var(--sec-gap)!important;border-radius:0!important;box-shadow:none!important}
@@ -1849,10 +1851,10 @@ function frame(){
     if (fSleeves){ fSleeves.style.transform = fHands.style.transform; fSleeves.style.opacity = 1 - h; fSleeves.style.visibility = h > .995 ? 'hidden' : ''; }
     if (fShade) fShade.style.opacity = 1 - seg(q, 0, .08);   // the hands' shadow on the iPad lifts away as soon as they let go (it stays put, it never slides)
     // on the screen: the project steps back, a line of text, then a new mail
-    const c = seg(q, .06, .22);
+    const c = seg(q, .04, .14);
     fContent.forEach(n => { n.style.opacity = 1 - c; if (n.matches('.pj-status,.pj-homebar')) return; n.style.scale = (1 - c * .06).toFixed(3);   /* (scale, not transform: the track's own position must stay) */ n.style.filter = `blur(${(c * 6).toFixed(1)}px)`; });   // (the status bar keeps its own scale)
     const m1 = msg.firstChild, m2 = msg.lastChild;
-    const a1 = seg(q, .16, .26), b1 = seg(q, .33, .39), a2 = seg(q, .38, .48);
+    const a1 = seg(q, .11, .18), b1 = seg(q, .36, .41), a2 = seg(q, .4, .47);   // each line gets a good stretch of scrolling
     m1.style.opacity = a1 * (1 - b1); m1.style.transform = `translateY(${((1 - out3(a1)) * 30 - b1 * 20).toFixed(1)}%)`;
     m2.style.opacity = a2;           m2.style.transform = `translateY(${((1 - out3(a2)) * 30).toFixed(1)}%)`;
 
@@ -1897,8 +1899,8 @@ if (matchMedia('(hover:hover) and (pointer:fine)').matches){
     if (snapping || document.documentElement.classList.contains('menu-open')) return;
     const [S0, S1] = ends(), sy = scrollY, sr = pjScr.getBoundingClientRect();
     let to = null;
-    if (sy > S0 + 2 && sy < S1 - 2) to = dir > 0 ? S1 : S0;                                         // stopped mid-move: finish it the way they were going
-    else if (sy < S0 - 2 && sr.top < innerHeight - 40 && sr.bottom > innerHeight) to = dir > 0 ? S0 : null;   // iPad cut off at the bottom, coming down
+    // (no gliding during the move itself: it plays only as fast as you scroll, so its lines are never skipped)
+    if (sy < S0 - 2 && sr.top < innerHeight - 40 && sr.bottom > innerHeight) to = dir > 0 ? S0 : null;   // iPad cut off at the bottom, coming down
     if (to == null) return;
     snapping = true; scrollTo({top:Math.round(to), behavior:'smooth'});
     setTimeout(() => { snapping = false; lastY = scrollY; }, 900);
