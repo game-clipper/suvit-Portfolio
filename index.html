@@ -1889,6 +1889,23 @@ function frame(){
   else if (p < .97 && landed){ landed = false; window.lcLeft && window.lcLeft(); }
 }
 const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+// when scrolling stops, never leave the visitor on a half-shown iPad: it glides to the nearest resting view
+// (Showcase with the hands in, or the iPad landed in Let's Connect)
+let snapT = 0, touching = false, snapping = false;
+addEventListener('touchstart', () => { touching = true; clearTimeout(snapT); }, {passive:true});
+addEventListener('touchend', () => { touching = false; queueSnap(); }, {passive:true});
+function queueSnap(){ clearTimeout(snapT); snapT = setTimeout(snap, 140); }
+function snap(){
+  if (touching || snapping || document.documentElement.classList.contains('menu-open')) return;
+  const [S0, S1] = ends(), sy = scrollY, sr = pjScr.getBoundingClientRect();
+  let to = null;
+  if (sy > S0 + 2 && sy < S1 - 2) to = (sy - S0) / (S1 - S0) < .5 ? S0 : S1;                       // stopped in the middle of the move
+  else if (sy < S0 - 2 && sr.top < innerHeight - 40 && sr.bottom > innerHeight) to = S0;            // stopped with the iPad cut off at the bottom
+  if (to == null) return;
+  snapping = true; scrollTo({top:Math.round(to), behavior:'smooth'});
+  setTimeout(() => { snapping = false; }, 700);
+}
+addEventListener('scroll', () => { if (!snapping) queueSnap(); }, {passive:true});
 if (reduce){ window.lcLanded && window.lcLanded(); return; }
 addEventListener('scroll', kick, {passive:true});
 addEventListener('resize', () => { built = false; kick(); });
