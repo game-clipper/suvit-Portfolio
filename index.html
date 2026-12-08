@@ -489,7 +489,7 @@ html:has(.lc.focus),html:has(.lc.focus) body{overflow-x:hidden}
   background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.8) 55%,#fff 90%)}
 .pj.zooming::after,.pj:has(.pj-zoom.on)::after{opacity:0}
 /* one size for the iPad screen everywhere: Showcase uses the same measure, so the iPad never changes size as it travels */
-:root{--lcaw:min(1100px,80vw,calc((100svh - clamp(100px,12vh,124px) - 60px) / 1.13))}   /* heading + iPad + keyboard fill the screen; the email line sits just below */
+:root{--lcaw:min(1100px,80vw,calc((100svh - clamp(100px,12vh,124px) + 60px) / 1.13))}   /* computers: bigger iPad; heading + iPad + keyboard fill the screen, the email line is a short scroll below */   /* heading + iPad + keyboard fill the screen; the email line sits just below */
 @media (max-width:760px){:root{--lcaw:min(calc(100vw - 40px), calc((100svh - 250px) / 1.33))}}
 /* main site: leave room for the fixed nav above the heading */
 @media (max-width:760px){ .lc{padding-top:96px!important;padding-bottom:28px!important;--aw:var(--lcaw)!important} }   /* the whole section fits one phone screen, so the heading never slides under the menu */
