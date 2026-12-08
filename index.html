@@ -489,14 +489,16 @@ html:has(.lc.focus),html:has(.lc.focus) body{overflow-x:hidden}
   background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.8) 55%,#fff 90%)}
 .pj.zooming::after,.pj:has(.pj-zoom.on)::after{opacity:0}
 /* one size for the iPad screen everywhere: Showcase uses the same measure, so the iPad never changes size as it travels */
-:root{--lcaw:min(1100px,80vw,calc((100svh - clamp(100px,12vh,124px) + 60px) / 1.13))}   /* computers: bigger iPad; heading + iPad + keyboard fill the screen, the email line is a short scroll below */   /* heading + iPad + keyboard fill the screen; the email line sits just below */
+:root{--lcaw:min(1100px,80vw,calc((100svh - 76px - 56px) / 1.047))}   /* computers: heading + iPad + keyboard + email line fill exactly one screen, so the page ends where the iPad lands */
 @media (max-width:760px){:root{--lcaw:min(calc(100vw - 40px), calc((100svh - 250px) / 1.33))}}
 /* main site: leave room for the fixed nav above the heading */
 @media (max-width:760px){ .lc{padding-top:96px!important;padding-bottom:28px!important;--aw:var(--lcaw)!important} }   /* the whole section fits one phone screen, so the heading never slides under the menu */
 @media (min-width:761px){
   /* everything — heading, iPad, keyboard and the email line — fits on one screen below the menu bar */
-  .lc{--nav:clamp(100px,12vh,124px);padding-top:var(--nav)!important;padding-bottom:20px!important;--aw:var(--lcaw)}
-  .lc-plain{margin-top:calc(var(--aw) * .1)!important}   /* centred under the keyboard, clear of its floor shadow */
+  .lc{--nav:76px;padding-top:var(--nav)!important;padding-bottom:20px!important;--aw:var(--lcaw)}
+  .lc-art{margin-top:calc(var(--aw) * .105)!important}   /* the pencil sits just under the heading */
+  .lc{min-height:100svh!important;padding-bottom:14px!important}
+  .lc-plain{margin-top:6px!important}   /* the email line sits right under the keyboard, still on the same screen */
 }
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
