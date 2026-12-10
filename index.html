@@ -608,6 +608,70 @@ html:has(.lc.focus),html:has(.lc.focus) body{overflow-x:clip!important}
 html.zoom-active .duo:has(.pj.zooming){z-index:300}
 .duo-pin>.pj.zooming{overflow:visible!important}   /* the scene itself still holds it: the iPad is fully in view first */
 html.zoom-active .duo .lc{visibility:hidden}
+/* the soft floor shadow under Let's Connect ends inside the scene, so no hard line where the next section starts */
+.duo .lc-stage::before{bottom:0;height:24%}
+
+/* ================= FOOTER: text on the left, Suvit climbing out of the Esc key on the right ================= */
+.fs2{position:relative;z-index:2;background:#fff;color:#17131c;font-family:"Plus Jakarta Sans",sans-serif;overflow:hidden;overflow:clip}
+.fs2-in{position:relative;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);grid-template-areas:'a b' 'c b';grid-template-rows:1fr auto;align-items:end;min-height:min(100svh,880px);max-width:1600px;margin:0 auto;padding:clamp(90px,12vh,120px) 0 0 clamp(24px,6vw,96px)}
+.fs2-copy{position:relative;z-index:2;grid-area:a}
+.fs2-end{grid-area:c;padding-bottom:clamp(30px,6vh,60px)}
+.fs2-art{grid-area:b}
+.fs2-kick{margin:0 0 14px;font-size:14px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#c02324}
+.fs2-title{margin:0;font-weight:800;font-size:clamp(46px,5.4vw,92px);line-height:.98;letter-spacing:-.045em}
+.fs2-title em{font-style:normal;color:#c02324}
+.fs2-sub{margin:20px 0 0;font-size:clamp(16px,1.35vw,20px);font-weight:500;color:#6e6874;max-width:36ch;line-height:1.45}
+.fs2-social{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 0}
+.fs2-social a{display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 20px 0 7px;border-radius:999px;border:1px solid #e7e3ea;background:#fff;font-size:15px;font-weight:600;color:#2b2630;transition:border-color .2s,color .2s,transform .2s}
+.fs2-social a:hover{border-color:#c02324;color:#c02324;transform:translateY(-2px)}
+.fs2-social b{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#17131c;color:#fff;font-size:12px;font-weight:800}
+.fs2-social a:hover b{background:#c02324}
+.fs2-social b.ig svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2.2}
+.fs2-social b.ig svg .dot{fill:#fff;stroke:none}
+.fs2-hint{display:flex;align-items:center;gap:12px;margin:clamp(30px,5vh,56px) 0 0;font-size:15px;color:#8a8490;font-weight:500}
+.fs2-hint kbd{font:700 13px/1 "Plus Jakarta Sans",sans-serif;padding:8px 11px 7px;border-radius:8px;background:linear-gradient(#ecebfd,#cfccf6);color:#5b55a8;box-shadow:0 3px 0 #9d98e2}
+.fs2-hint .m{display:none}
+@media (hover:none),(pointer:coarse){.fs2-hint .pc{display:none}.fs2-hint .m{display:inline}}
+.fs2-sign{display:flex;align-items:center;gap:16px;margin:18px 0 0;padding-top:18px;border-top:1px solid #eeeaf0;max-width:440px}
+.fs2-sign p{margin:0;font-size:14px;color:#9a94a0}
+.fs2-logo{font-weight:800;font-size:26px;letter-spacing:-.04em;color:#17131c}
+.fs2-logo i{font-style:normal;color:#c02324}
+/* the render: anchored to the bottom-right corner, running off the edge like in the artwork */
+.fs2-art{position:relative;align-self:end;margin-right:calc(-1 * max(0px, (100vw - 1600px) / 2));line-height:0}
+.fs2-art img{display:block;width:100%;height:auto}
+.fs2-esc{position:absolute;left:38.6%;top:35%;width:35.9%;height:24%;border:0;padding:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
+.fs2-esc:focus-visible{outline:2px solid #c02324;outline-offset:4px;border-radius:14px}
+/* a calm entrance: the words rise in, the render settles up */
+.fs2 .fs2-copy>*{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+.fs2 .fs2-art{opacity:0;transform:translateY(30px);transition:opacity .9s ease,transform 1.1s cubic-bezier(.2,.8,.2,1)}
+.fs2.on .fs2-copy>*,.fs2.on .fs2-art{opacity:1;transform:none}
+.fs2.on .fs2-copy>:nth-child(2){transition-delay:.08s}.fs2.on .fs2-copy>:nth-child(3){transition-delay:.16s}
+.fs2.on .fs2-copy>:nth-child(4){transition-delay:.24s}.fs2.on .fs2-copy>:nth-child(5){transition-delay:.32s}.fs2.on .fs2-copy>:nth-child(6){transition-delay:.4s}
+.fs2.on .fs2-art{transition-delay:.15s}
+@media (prefers-reduced-motion:reduce){.fs2 .fs2-copy>*,.fs2 .fs2-art{opacity:1;transform:none;transition:none}}
+/* phones and narrow screens: words on top, the render below, full width */
+@media (max-width:900px){
+  .fs2-in{grid-template-columns:1fr;grid-template-areas:'a' 'c' 'b';grid-template-rows:auto;min-height:0;padding:84px 0 0}
+  .fs2-copy{padding:0 22px 10px;text-align:center;display:flex;flex-direction:column;align-items:center}
+  .fs2-end{padding:6px 22px 6px}
+  .fs2-sub{max-width:28ch}
+  .fs2-social{justify-content:center}
+  .fs2-hint{margin-top:0}
+  .fs2-sign{margin-top:14px}
+  .fs2-art{margin:6px 0 0;margin-right:0}
+}
+/* phones: the three socials on one line, the sign-off on one line */
+@media (max-width:600px){
+  .fs2-social{flex-wrap:nowrap;gap:7px;margin-top:20px}
+  .fs2-social a{height:38px;gap:6px;padding:0 11px 0 5px;font-size:clamp(12px,3.4vw,14px)}
+  .fs2-social b{width:27px;height:27px;font-size:10.5px}
+  .fs2-social b.ig svg{width:14px;height:14px}
+  .fs2-sign{gap:10px;justify-content:center}
+  .fs2-sign p{font-size:clamp(10.5px,3vw,13px);white-space:nowrap}
+  .fs2-logo{font-size:20px}
+  .fs2-hint{gap:8px;font-size:clamp(11.5px,3.4vw,14px);white-space:nowrap;justify-content:center}
+  .fs2-hint kbd{padding:6px 8px 5px;font-size:11px}
+}
 
 </style>
 </head>
@@ -736,6 +800,30 @@ html.zoom-active .duo .lc{visibility:hidden}
     <p>This project page is being put together. Check back soon.</p>
   </div>
 </div>
+
+<footer class="fs2" id="footer">
+  <div class="fs2-in">
+    <div class="fs2-copy">
+      <p class="fs2-kick">Thanks for scrolling</p>
+      <h2 class="fs2-title">Think outside<br><em>the box.</em></h2>
+      <p class="fs2-sub">Let’s make something people can’t wait to open.</p>
+      <nav class="fs2-social" aria-label="Social links">
+        <a href="#" aria-label="Behance (link to add)"><b>Bē</b>Behance</a>
+        <a href="#" aria-label="LinkedIn (link to add)"><b>in</b>LinkedIn</a>
+        <a href="#" aria-label="Instagram (link to add)"><b class="ig"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.1"/><circle class="dot" cx="17.3" cy="6.7" r="1.25"/></svg></b>Instagram</a>
+      </nav>
+    </div>
+    <div class="fs2-copy fs2-end">
+      <p class="fs2-hint"><kbd>esc</kbd><span class="pc">Press Esc or click the key to go back to the start</span><span class="m">Tap the esc key to go back to the start</span></p>
+      <div class="fs2-sign"><a class="fs2-logo" href="#about" aria-label="Back to the start">SD<i>.</i></a><p>© 2026 Suvit Dashora · Packaging Designer</p></div>
+    </div>
+    <div class="fs2-art">
+      <img src="assets/footer/esc_art.webp" srcset="assets/footer/esc_art_s.webp 1200w, assets/footer/esc_art.webp 2180w" sizes="(max-width:900px) 100vw, 62vw"
+           alt="Suvit climbing out of the open Esc key of a lavender keyboard" width="2180" height="1286" decoding="async">
+      <button class="fs2-esc" id="fs2Esc" type="button" aria-label="Esc: back to the start"></button>
+    </div>
+  </div>
+</footer>
 
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
@@ -936,7 +1024,9 @@ sizeStage(); addEventListener('resize', sizeStage);
 const nav = $('#nav'), pill = $('#navPill'), links = $$('#navLinks a');
 function setActive(sec){
   links.forEach(a => a.classList.toggle('active', a.dataset.sec === sec));
-  const a = links.find(a => a.dataset.sec === sec); if (!a) return;
+  const a = links.find(a => a.dataset.sec === sec);
+  pill.style.opacity = a ? '' : '0';                                              // no section of the menu (the footer): no pill
+  if (!a) return;
   pill.style.width = a.offsetWidth + 'px';
   pill.style.height = a.offsetHeight + 'px';
   pill.style.transform = `translate(${a.offsetLeft}px, ${a.offsetTop}px)`;
@@ -2004,8 +2094,11 @@ pjScr.addEventListener('click', e => {
 
 // ---------- computers only: never rest on a half-shown iPad (phones are never taken over) ----------
 if (fine){
-  let snapT = 0, snapping = false, lastY = scrollY, dir = 1;
+  let snapT = 0, snapping = false, lastY = scrollY, dir = 1, navUntil = 0;
+  // a menu click (or the footer's Esc) is already taking the page somewhere: don't step in on the way
+  document.addEventListener('click', e => { if (e.target.closest('.nav a, .ft a, .fk.esc')) navUntil = performance.now() + 2600; }, true);
   const snap = () => {
+    if (performance.now() < navUntil) return;
     if (snapping || zoomGlide || document.documentElement.classList.contains('zoom-active')) return;
     const [a, b] = ends(), sy = scrollY, r = pjScr.getBoundingClientRect(), p = progress();
     let to = null;
@@ -2030,6 +2123,44 @@ if (document.fonts) document.fonts.ready.then(layout);
 addEventListener('load', layout);
 if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(layout)).observe(about || document.body);
 layout();
+})();
+
+</script>
+<script>
+// Footer: text on the left, Suvit climbing out of the Esc key on the right.
+// It fades in when it arrives; the Esc key (in the picture, or on the keyboard) goes back to the start.
+(() => {
+"use strict";
+const ft = document.getElementById('footer'), escBtn = document.getElementById('fs2Esc');
+if (!ft) return;
+new IntersectionObserver(es => es.forEach(e => {
+  if (e.intersectionRatio >= .25) ft.classList.add('on'); else if (!e.isIntersecting) ft.classList.remove('on');
+}), {threshold:[0, .25]}).observe(ft);
+let going = false;
+function goTop(){
+  if (going) return; going = true;
+  const home = document.querySelector('.nav a[data-go="top"]');
+  if (home) home.click(); else scrollTo({top:0, behavior:'smooth'});
+  setTimeout(() => { going = false; }, 1200);
+}
+escBtn.addEventListener('click', goTop);
+ft.querySelector('.fs2-logo').addEventListener('click', e => { e.preventDefault(); goTop(); });
+const busy = () => { const h = document.documentElement; return h.classList.contains('menu-open') || h.classList.contains('zoom-active') || h.classList.contains('locked') || document.querySelector('.lc.focus'); };
+addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || busy() || e.target.closest('input,textarea')) return;
+  const r = ft.getBoundingClientRect(); if (r.top < innerHeight * .6 && r.bottom > 0) goTop();
+});
+// tall screens: Let's Connect leaves empty space under its email line; the footer moves up into it
+function tuckUp(){
+  const pin = document.querySelector('.duo-pin'), plain = document.querySelector('#connect .lc-plain');
+  if (!pin || !plain) return;
+  const gap = pin.getBoundingClientRect().bottom - plain.getBoundingClientRect().bottom - 48;
+  ft.style.marginTop = gap > 0 ? -gap + 'px' : '';
+}
+addEventListener('load', tuckUp); setTimeout(tuckUp, 1500); addEventListener('resize', () => setTimeout(tuckUp, 120));
+// the top menu: no section highlighted in the footer
+const before = window.navActive;
+window.navActive = () => ft.getBoundingClientRect().top <= innerHeight * .55 ? 'footer' : (before ? before() : null);
 })();
 
 </script>
