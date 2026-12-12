@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>try{var n=sessionStorage.getItem('sd:return');var P=(window.SD||{}).paths||{},pa=location.pathname.replace(/^\/+|\/+$/g,''),hit=false;for(var k in P)if(P[k]===pa)hit=true;if(n||hit||/^#(about|showcase|connect)$/.test(location.hash))document.documentElement.classList.add('sd-return');if(n&&JSON.parse(n).zoom!=null)document.documentElement.classList.add('sd-black')}catch(e){}</script>
+<style>html::after{content:'';position:fixed;inset:0;z-index:2147483647;background:#000;opacity:0;pointer-events:none;transition:opacity .35s ease}html.sd-black::after{opacity:1}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Suvit Dashora — Packaging Design</title>
@@ -64,6 +66,7 @@ html.ph-locked,html.ph-locked body{overflow:hidden;height:100%;overscroll-behavi
 .ph.side .ph-sub{font-size:clamp(14px,min(1.25vw,2.6vh),21px)}
 .ph.side .ph-copy{max-width:50%}
 .ph.side .ph-kb{-webkit-mask-image:linear-gradient(90deg,transparent 30%,#000 45%);mask-image:linear-gradient(90deg,transparent 30%,#000 45%)}
+html.sd-return .ph,html.sd-return .ph-wipe{display:none}
 /* ================= NAV (shown after ENTER) ================= */
 .nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:clamp(12px,1.8vw,22px) clamp(16px,3vw,44px);transform:translateY(-110%);font-family:"Plus Jakarta Sans",sans-serif}
 .nav.on{transform:none;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
@@ -830,12 +833,12 @@ html.zoom-active .duo .lc{visibility:hidden}
 <script>
 /* ===== PRESS ENTER HERO ===== */
 {
-const heroContent = {           // each value becomes an editable CMS field
+const heroContent = Object.assign({           // each value becomes an editable CMS field
   title: "Press Enter. Let's Create.",
   highlight: ["Enter.", "Create."],      // words shown in red
   sub: "Step into my world of creative ideas, thoughtful designs, and unexpected possibilities.",
   target: "#about"
-};
+}, (window.SD || {}).hero);   // Sanity content (baked in at build) replaces the defaults
 const $ = s => document.querySelector(s);
 const hero = $('#hero'), stage = $('#phStage'), copy = $('#phCopy'), arm = $('#phArm'), key = $('#phEnter'), body = $('#phBody');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -863,8 +866,10 @@ function enterSite(){
   hero.classList.add('entered');
   document.documentElement.classList.remove('ph-locked');
   scrollTo({top:0, behavior:'instant'});
+  document.documentElement.dataset.entered = '1';
   dispatchEvent(new Event('site:entered'));   // starts the About intro
 }
+window.sdEnter = () => { if (!entered) enterSite(); };   // coming back from a project page: straight in, no Press Enter
 $('#phLogo').addEventListener('click', e => { e.preventDefault(); scrollTo({top:0, behavior:'smooth'}); });
 $('#phTitle').setAttribute('aria-label', heroContent.title);
 
@@ -964,7 +969,7 @@ if (g){
 <script>
 /* ===== NAV + ABOUT ===== */
 {
-const aboutContent = {          // each value becomes an editable CMS field
+const aboutContent = Object.assign({          // each value becomes an editable CMS field
   name: "I am Suvit Dashora",
   highlight: ["Suvit", "Dashora"],
   description: "Hi, I’m Suvit Dashora. I love bringing creativity and fresh ideas into my work. For me, design isn’t just about making things look good - it’s about making them meaningful and right for the client. Outside of design, I enjoy music, movies, and video games, which often inspire new ideas in my projects.",
@@ -979,7 +984,7 @@ const aboutContent = {          // each value becomes an editable CMS field
     {title: "Graphic Design Course", place: "Zee Institute of Creative Arts, Jaipur (Rajasthan)", dates: "June 2022 - Aug 2023"},
     {title: "Bachelor of Computer Application", place: "Sangam University, Bhilwara (Rajasthan)", dates: "Aug 2018 - Aug 2021"}
   ]
-};
+}, (window.SD || {}).about);   // Sanity content (baked in at build) replaces the defaults
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const g = window.gsap, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1023,6 +1028,7 @@ sizeStage(); addEventListener('resize', sizeStage);
 // ---- nav ----
 const nav = $('#nav'), pill = $('#navPill'), links = $$('#navLinks a');
 function setActive(sec){
+  if (document.documentElement.dataset.entered) showPath(sec);
   links.forEach(a => a.classList.toggle('active', a.dataset.sec === sec));
   const a = links.find(a => a.dataset.sec === sec);
   pill.style.opacity = a ? '' : '0';                                              // no section of the menu (the footer): no pill
@@ -1032,6 +1038,13 @@ function setActive(sec){
   pill.style.transform = `translate(${a.offsetLeft}px, ${a.offsetTop}px)`;
 }
 let current = 'about';
+// clean addresses: the address bar follows the section you are in (/about-me, /showcase, /lets-connect)
+const SDP = (window.SD || {}).paths;
+function showPath(sec){
+  if (!SDP || !history.replaceState || location.protocol === 'file:') return;
+  const p = sec && SDP[sec] ? '/' + SDP[sec] : '/';
+  if (location.pathname !== p) try { history.replaceState(null, '', p + location.search); } catch(e){}
+}
 addEventListener('resize', () => setActive(current));
 links.concat($$('.nav-logo')).forEach(a => a.addEventListener('click', e => {
   e.preventDefault(); setMenu(false);
@@ -1146,14 +1159,14 @@ if (!document.getElementById('hero')) intro();
 
 /* ===== SHOWCASE ===== */
 {
-const showcaseContent = {        // each value becomes an editable CMS field
+const showcaseContent = Object.assign({        // each value becomes an editable CMS field
   button: "Click Here",
   projects: [
-    {title: "Tanishq Box Packaging", description: "Jewellery-inspired chocolate gift box in elegant navy with intricate geometric detailing.", thumb: "assets/showcase/tanishq.webp"},
+    {title: "Tanishq Box Packaging", description: "Jewellery-inspired chocolate gift box in elegant navy with intricate geometric detailing.", thumb: "assets/showcase/tanishq.webp", url: "tanishq.html"},
     {title: "Creme Cocoa Packaging", description: "Elegant chocolate packaging with intricate mandala patterns and rich colours.", thumb: "assets/showcase/cremecocoa.webp"},
     {title: "Puffkins Makhana Packaging", description: "Vibrant, flavour-coded makhana packaging with bold type and Indian-inspired patterns.", thumb: "assets/showcase/puffkins.webp"}
   ]
-};
+}, (window.SD || {}).showcase);   // Sanity content (baked in at build) replaces the defaults
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const g = window.gsap, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1333,7 +1346,10 @@ function openProject(i){
   appIn.innerHTML = '';
   g.set(app, {display:'block', opacity:1, ...cam.thumb});
   const btn = slides[i].querySelector('.pj-go');
+  const go = P[i].url;                                                                       // a finished project page: zoom into a black screen, then open it
+  if (go) g.set(app, {background:'#000'});
   g.timeline({onComplete(){
+      if (go){ try { sessionStorage.setItem('sd:from', String(i)); } catch(e){} location.href = go; return; }
       g.set(page, {opacity:0}); zoom.classList.add('on'); document.documentElement.classList.add('menu-open'); g.to(page, {opacity:1, duration:.35}); g.set(zoom, {clearProps:'all'});   // swap to the real page, pixel for pixel
       g.set(art, {clearProps:'transform,transformOrigin'}); sec.classList.remove('zooming');
       g.set(app, {display:'none'}); g.set(chrome, {clearProps:'opacity'});
@@ -1375,6 +1391,28 @@ function closeProject(){
     .to(app, {opacity:0, duration:.12}, '-=.1');
 }
 track.addEventListener('click', e => { const b = e.target.closest('.pj-go'); if (b) openProject(+b.dataset.i); });
+// back from a project page: start zoomed in on the black screen and pull back out to the iPad in the hands
+addEventListener('pageshow', e => {                                                     // browser Back into a page left zoomed in: pull back out
+  if (e.persisted && cam && sec.classList.contains('zooming')){ busyZoom = false; window.pjZoomOut(cam.i); } });
+window.pjShow = i => { if (i !== idx && i >= 0 && i < N) show(i, i > idx ? 1 : -1); };
+window.pjZoomOut = i => {
+  if (!g || reduce){ return; }
+  busyZoom = true; document.documentElement.classList.add('zoom-active'); g.set(device, {rotation:0, x:0, y:0, scale:1});
+  cam = Object.assign(measure(i), {i});
+  g.set(app, {display:'block', opacity:1, background:'#000', ...cam.full});
+  g.set(chrome, {opacity:0});
+  sec.classList.add('zooming');
+  g.set(art, {transformOrigin:cam.origin, scale:cam.S, x:cam.dx, y:cam.dy});
+  g.timeline({delay:.15, onComplete(){
+      g.set(art, {clearProps:'transform,transformOrigin'}); sec.classList.remove('zooming');
+      g.set(app, {display:'none', opacity:1, clearProps:'background'}); g.set(chrome, {clearProps:'opacity'});
+      busyZoom = false; document.documentElement.classList.remove('zoom-active'); dispatchEvent(new Event('scroll'));   // menu highlights Showcase again
+    }})
+    .to(art, {scale:1, x:0, y:0, duration:.9, ease:'power2.inOut', force3D:true})
+    .to(chrome, {opacity:1, duration:.3}, '-=.35')
+    .to(app, {...cam.thumb, duration:.42, ease:'power3.inOut', force3D:true}, '-=.22')
+    .to(app, {opacity:0, duration:.12}, '-=.1');
+};
 $('#pjBack').addEventListener('click', closeProject);
 addEventListener('keydown', e => { if (e.key === 'Escape') closeProject(); });
 
@@ -1405,7 +1443,7 @@ if (g && !reduce){
 
 {
 const content = {             // each value becomes an editable CMS field
-  to: "suvitdashora@gmail.com",
+  to: (window.SD || {}).email || "suvitdashora@gmail.com",
   maxFileMB: 8,
   replyNote: "Thanks for reaching out! I usually reply within a day or two."
 };
@@ -1531,8 +1569,8 @@ if (g && !reduce){
   tiltY = g.quickTo(tilt, 'rotationY', {duration:.8, ease:'power3.out'});
   if (window.LC_BRIDGE){                                   // the Showcase iPad travels down and lands here (bridge script)
     let landed = false;
-    window.lcLanded = () => { if (!landed){ landed = true; startHover(); sheet.classList.add('ready'); } window.lcPlayHeading && window.lcPlayHeading(.1); };
-    window.lcLeft = () => { window.lcHideHeading && window.lcHideHeading(); };
+    window.lcLanded = () => { if (!landed){ landed = true; startHover(); sheet.classList.add('ready'); } };
+    window.lcLeft = () => {};                              // the heading has its own, wider trigger in the pinned scene (stage.js)
   } else {
   g.set(tilt, {scale:innerWidth < 760 ? 1.16 : 1.1, y:18, opacity:0, transformOrigin:'50% 45%', force3D:true});      // starts a touch zoomed in
   new IntersectionObserver((es, io) => es.forEach(e => { if (!e.isIntersecting) return; io.disconnect();
@@ -1716,7 +1754,8 @@ if (!reduce){
       .to(frame, {scaleX:1, scaleY:1, opacity:1, duration:.7, ease:'power3.inOut'}, .55)                            // the selection box snaps around it, like About
       .to(hds, {scale:1, duration:.4, ease:'back.out(3)', stagger:.05}, 1.05);
     let dc = null;
-    const play = (delay = 1.05) => { played = true; if (!htl) htl = make(); if (dc) dc.kill(); dc = g.delayedCall(delay, () => htl.timeScale(1).play()); };   // after the iPad has settled
+    const play = (delay = 1.05) => { played = true; if (!htl) htl = make(); if (htl.progress() > 0) { htl.timeScale(1).play(); return; }   // already rising or up: just make sure it finishes
+      if (dc) dc.kill(); dc = g.delayedCall(delay, () => htl.timeScale(1).play()); };   // after the iPad has settled
     window.lcPlayHeading = play;
     window.lcHideHeading = () => { if (dc) dc.kill(); if (htl) htl.pause().progress(0); };      // the iPad left again: the heading is put back, ready to rise again
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
@@ -2014,7 +2053,7 @@ function hover(on){
   if (!on) g.set(tilt, {y:0, rotationX:0, rotationY:0});
 }
 
-let landed = false, raf = 0;
+let landed = false, raf = 0, headUp = false;
 function frame(){
   raf = 0; if (!G) return;
   if (landed && (lc.classList.contains('focus') || document.documentElement.classList.contains('locked'))) return;   // typing: the story holds still
@@ -2056,7 +2095,11 @@ function frame(){
   if (form && form.parentNode === lcScr) form.style.translate = p < .999 ? `0 ${((1 - ml) * G.scrH).toFixed(1)}px` : '';
   cover.style.display = p < .999 ? '' : 'none';
 
-  // 7. landed: the heading rises, everything becomes usable; scrolling back up undoes it
+  // 7a. the heading: rises once the iPad is (almost) home, and is only put back after scrolling clearly away.
+  //     The wide gap stops touch scrolling / the iPad toolbar resizing from stopping it half-way.
+  if (p >= .99 && !headUp){ headUp = true; window.lcPlayHeading && window.lcPlayHeading(.1); }
+  else if (p < .85 && headUp){ headUp = false; window.lcHideHeading && window.lcHideHeading(); }
+  // 7. landed: everything becomes usable; scrolling back up undoes it
   if (p >= .999 && !landed){
     landed = true; duo.classList.remove('wait');
     window.lcLanded && window.lcLanded(); hover(true);
@@ -2162,6 +2205,37 @@ addEventListener('load', tuckUp); setTimeout(tuckUp, 1500); addEventListener('re
 const before = window.navActive;
 window.navActive = () => ft.getBoundingClientRect().top <= innerHeight * .55 ? 'footer' : (before ? before() : null);
 })();
+
+</script>
+<script>
+/* ===== COMING BACK FROM A PROJECT PAGE ===== */
+// a project page leaves a note (where to land, which slide, whether to zoom back out of the iPad);
+// links like index.html#connect work too. Either way the Press Enter hero is skipped.
+{
+let r = null;
+try { r = JSON.parse(sessionStorage.getItem('sd:return') || 'null'); sessionStorage.removeItem('sd:return'); } catch(e){}
+const h = location.hash.slice(1);
+if (!r && ['about', 'showcase', 'connect'].includes(h)) r = {to:h};
+// clean addresses (/about-me, /showcase, /lets-connect) open their section directly
+const P = (window.SD || {}).paths || {}, path = location.pathname.replace(/^\/+|\/+$/g, '');
+if (!r && path) for (const k in P) if (P[k] === path) r = {to:k};
+if (r && window.sdEnter){
+  window.sdEnter(); document.documentElement.dataset.entered = '1';
+  setTimeout(() => {
+    const sec = document.getElementById(r.to), nav = document.querySelector('#nav');
+    const c = window.navTarget && window.navTarget(r.to);
+    const top = c != null ? c : r.to === 'about' || !sec ? 0 : sec.getBoundingClientRect().top + scrollY - (nav ? nav.offsetHeight : 0) + 4;
+    scrollTo({top, behavior:'instant'});
+    if (r.slide != null && window.pjShow) window.pjShow(r.slide);
+    if (r.zoom != null && window.pjZoomOut){                       // under the black cover: let the page settle, then lift the cover as the zoom-out starts
+      setTimeout(() => { window.pjZoomOut(r.zoom); requestAnimationFrame(() => document.documentElement.classList.remove('sd-black')); }, 380);
+    } else document.documentElement.classList.remove('sd-black');
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    dispatchEvent(new Event('scroll'));
+    document.documentElement.classList.remove('sd-return');
+  }, 140);
+} else document.documentElement.classList.remove('sd-return', 'sd-black');
+}
 
 </script>
 </body>
