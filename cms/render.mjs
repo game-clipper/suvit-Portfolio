@@ -42,7 +42,7 @@ export const paths = (settings = {}) => ({
   showcase: settings.showcasePath?.current || 'showcase',
   connect: settings.connectPath?.current || 'lets-connect',
 });
-export const projectUrl = (p) => (p && p.hasPage && p.slug?.current ? '/' + p.slug.current : null);
+export const projectUrl = (p) => (p && p.hasPage && p.slug?.current ? '/' + p.slug.current + '/' : null);
 
 function meta(doc, {title, description, image, url}) {
   const head = doc.head;
